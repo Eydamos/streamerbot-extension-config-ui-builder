@@ -1,0 +1,29 @@
+name: Release
+
+on:
+    push:
+        branches: [master]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    # Keeps a release pull request up to date (version bump + CHANGELOG.md, derived from the Conventional Commits).
+    # Merging that pull request creates the vMAJOR.MINOR.PATCH tag and a GitHub release.
+    release-please:
+        runs-on: ubuntu-latest
+        steps:
+            # Pull requests created with the default GITHUB_TOKEN do not start any workflows, so the release pull
+            # request would never get its checks. A token of the release GitHub App avoids that.
+            - uses: actions/create-github-app-token@v2
+              id: app-token
+              with:
+                  app-id: ${{ secrets.APP_ID }}
+                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+            - uses: googleapis/release-please-action@v4
+              with:
+                  token: ${{ steps.app-token.outputs.token }}
+                  config-file: release-please-config.json
+                  manifest-file: .release-please-manifest.json

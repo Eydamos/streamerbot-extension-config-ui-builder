@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+    - type: textarea
+      id: description
+      attributes:
+          label: What happened?
+          description: Describe the problem and what you expected instead.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Steps to reproduce
+          description: A minimal extension or code snippet that shows the problem helps a lot.
+          placeholder: |
+              1. ...
+              2. ...
+      validations:
+          required: true
+    - type: input
+      id: builder-version
+      attributes:
+          label: Builder version
+          placeholder: e.g. 0.1.0
+      validations:
+          required: true
+    - type: input
+      id: browser
+      attributes:
+          label: Browser and version
+          placeholder: e.g. Firefox 140
+      validations:
+          required: true
+    - type: textarea
+      id: logs
+      attributes:
+          label: Logs and screenshots
+          description: Relevant browser console output, error messages or screenshots.
+          render: text

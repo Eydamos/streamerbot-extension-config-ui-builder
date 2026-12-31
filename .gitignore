@@ -1,0 +1,16 @@
+.idea/
+*.user
+
+node_modules/
+dist/
+coverage/
+
+# agent artifacts
+.claude/plan/
+.claude/settings.local.json
+
+# Personal notes
+TODO.md
+
+# graphify output (rebuilt by the post-commit hook)
+graphify-out/

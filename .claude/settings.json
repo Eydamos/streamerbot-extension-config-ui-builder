@@ -1,0 +1,110 @@
+{
+    "permissions": {
+        "deny": [
+            "Bash(sudo *)",
+            "Bash(dd *)",
+            "Bash(git push --force *)",
+            "Bash(git push -f *)",
+            "Read(~/.ssh/*)",
+            "Read(.env*)",
+            "Read(**/*secrets*.json)"
+        ],
+        "ask": ["Bash(rm *)", "Bash(git reset *)", "Bash(git clean *)"],
+        "allow": [
+            "Read",
+            "Grep",
+            "Glob",
+            "Bash(npm run build *)",
+            "Bash(npm test *)",
+            "Bash(npm ci *)",
+            "Bash(scripts/format.sh *)",
+            "Bash(git log *)",
+            "Bash(git diff *)",
+            "Bash(git show *)",
+            "Bash(git status *)",
+            "Bash(git branch *)",
+            "Bash(git tag *)",
+            "Bash(git ls-files *)",
+            "Bash(git grep *)",
+            "Bash(git blame *)",
+            "Bash(git describe *)",
+            "Bash(git rev-parse *)",
+            "Bash(git shortlog *)",
+            "Bash(git remote *)",
+            "Bash(git stash *)",
+            "Bash(git ls-tree *)",
+            "Bash(git format-patch *)",
+            "Bash(git ls-remote *)",
+            "Bash(git fetch *)",
+            "Bash(git push *)",
+            "Bash(git checkout *)",
+            "Bash(git add *)",
+            "Bash(git commit *)",
+            "Bash(git restore *)",
+            "Bash(git worktree *)",
+            "Bash(git apply *)",
+            "Bash(git am *)",
+
+            "Bash(gh pr list *)",
+            "Bash(gh pr view *)",
+            "Bash(gh pr status *)",
+            "Bash(gh pr checks *)",
+            "Bash(gh pr diff *)",
+            "Bash(gh pr create *)",
+            "Bash(gh pr edit *)",
+            "Bash(gh pr review *)",
+            "Bash(gh pr comment *)",
+            "Bash(gh issue list *)",
+            "Bash(gh issue view *)",
+            "Bash(gh issue status *)",
+            "Bash(gh issue comment *)",
+            "Bash(gh repo view *)",
+            "Bash(gh repo list *)",
+            "Bash(gh release list *)",
+            "Bash(gh release view *)",
+            "Bash(gh run list *)",
+            "Bash(gh run view *)",
+            "Bash(gh workflow list *)",
+            "Bash(gh workflow view *)",
+            "Bash(gh search prs *)",
+            "Bash(gh search issues *)",
+            "Bash(gh search repos *)",
+            "Bash(gh search commits *)",
+            "Bash(gh label list *)",
+            "Bash(gh label create *)",
+            "Bash(gh label edit *)",
+            "Bash(gh extension list *)",
+            "Bash(gh stack init *)",
+            "Bash(gh stack add *)",
+            "Bash(gh stack view *)",
+            "Bash(gh stack checkout *)",
+            "Bash(gh stack top *)",
+            "Bash(gh stack bottom *)",
+            "Bash(gh stack up *)",
+            "Bash(gh stack down *)",
+            "Bash(gh stack switch *)",
+            "Bash(gh stack trunk *)"
+        ]
+    },
+    "outputStyle": "default",
+    "extraKnownMarketplaces": {
+        "vue-skills": {
+            "source": {
+                "source": "github",
+                "repo": "vuejs-ai/skills"
+            }
+        },
+        "ponytail": {
+            "source": {
+                "source": "github",
+                "repo": "DietrichGebert/ponytail"
+            }
+        }
+    },
+    "enabledPlugins": {
+        "superpowers@claude-plugins-official": true,
+        "vue-best-practices@vue-skills": true,
+        "vue-testing-best-practices@vue-skills": true,
+        "ponytail@ponytail": true
+    }
+}

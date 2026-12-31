@@ -1,0 +1,33 @@
+root = true
+
+# Defaults for every file
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# JSON (decided): 4 spaces, LF, final newline, no trailing whitespace, UTF-8 without BOM
+[*.json]
+indent_size = 4
+
+# YAML (decided): 4 spaces
+[*.{yml,yaml}]
+indent_size = 4
+
+# Markdown (decided): 4 spaces; trailing whitespace allowed (two spaces = hard line break)
+[*.md]
+indent_size = 4
+trim_trailing_whitespace = false
+
+# Windows scripts require CRLF
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
+
+# Verbatim third-party text
+[LICENSE]
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
