@@ -6,7 +6,7 @@ const keys = (c: ReturnType<typeof config>) => c.children.map((node) => node.key
 
 describe("editing the config", () => {
     it("starts empty with the default versions", () => {
-        expect(newConfig()).toEqual({ author: "", name: "", version: "1.0.0", requireLibrary: "0.5.0", children: [] });
+        expect(newConfig()).toEqual({ author: "", name: "", version: "1.0.0", requireLibrary: "0.5.1", children: [] });
     });
 
     it("appends a new field and replaces an existing one in place", () => {

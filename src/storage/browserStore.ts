@@ -28,7 +28,10 @@ function isNode(node: unknown): boolean {
 
 function parse(text: string): Config | undefined {
     try {
-        const stored: unknown = JSON.parse(text);
+        // A config of the library 0.5.0 can have one line as 1, which is now a text without lines.
+        const stored: unknown = JSON.parse(text, (key, value) =>
+            key === "multiline" && value === 1 ? undefined : value,
+        );
         const config = isObject(stored) && stored.format === FORMAT ? stored.config : undefined;
         const valid =
             isObject(config) &&

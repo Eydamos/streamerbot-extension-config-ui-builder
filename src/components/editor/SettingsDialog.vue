@@ -51,7 +51,7 @@ const inputs = [
         property: "requireLibrary",
         label: "Required library",
         required: false,
-        hint: "Oldest library version that may open the window, for example 0.5.0. Empty: no check.",
+        hint: "Oldest library version that may open the window, for example 0.5.1. Empty: no check.",
     },
 ] as const;
 // A new config is empty on purpose, so the problems appear only after "Save".

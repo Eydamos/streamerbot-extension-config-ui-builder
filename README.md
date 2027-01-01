@@ -17,7 +17,7 @@ to a preview and copy the generated C# code into your Streamer.bot action.
 2. Extract it, for example with [7-Zip](https://www.7-zip.org).
 3. Open `config-ui-builder/index.html` with a double click. Nothing has to be installed.
 
-The generated code is for version `v0.5.0` of the library. **Export** and **Import** need a current browser (Chrome or
+The generated code is for version `v0.5.1` of the library. **Export** and **Import** need a current browser (Chrome or
 Edge 114, Firefox 135).
 
 To check that a download comes from this repository, use the [GitHub CLI](https://cli.github.com):

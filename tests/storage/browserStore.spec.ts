@@ -6,6 +6,17 @@ import { stubStorage } from "./stubStorage";
 const KEY = "config-ui-builder";
 
 describe("browserStore", () => {
+    it("loads one line of a stored config as a text without lines", () => {
+        const text = { id: "t", kind: "text", key: "a", label: { en: "A" }, multiline: 1 };
+        const more = { ...text, id: "u", key: "b", multiline: 2 };
+        const config = { author: "anna", name: "example", children: [text, more] };
+        localStorage.setItem("config-ui-builder", JSON.stringify({ format: 1, config }));
+        const [one, two] = loadConfig().config!.children;
+        expect(one).not.toHaveProperty("multiline");
+        expect(two).toHaveProperty("multiline", 2);
+        localStorage.clear();
+    });
+
     afterEach(() => {
         vi.unstubAllGlobals();
         localStorage.clear();

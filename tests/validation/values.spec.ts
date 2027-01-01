@@ -14,11 +14,12 @@ describe("texts, fields and versions", () => {
         [{ help: { de: "Hilfe" } }, "TextEnglishMissing"],
         [{ default: "   " }, "TextDefaultEmpty"],
         [{ multiline: 0 }, "MultilineInvalid"],
+        [{ multiline: 1 }, "MultilineInvalid"],
         [{ multiline: 1.5 }, "MultilineInvalid"],
         [{ multiline: 2147483648 }, "MultilineInvalid"],
     ])("checks a text field %o", (extra, code) => expect(codes(config([text("a", extra)]))).toEqual([code]));
 
-    it.each([{ default: "" }, { default: undefined }, { multiline: 1 }, { label: { en: "a", de_ch: "b" } }])(
+    it.each([{ default: "" }, { default: undefined }, { multiline: 2 }, { label: { en: "a", de_ch: "b" } }])(
         "accepts %o",
         (extra) => expect(codes(config([text("a", extra)]))).toEqual([]),
     );

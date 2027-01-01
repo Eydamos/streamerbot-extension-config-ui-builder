@@ -48,7 +48,7 @@ describe("SettingsDialog", () => {
         const values = ["Author", "Name", "Title", "Version", "Required library"].map(
             (label) => input(dialog, label).element.value,
         );
-        expect(values).toEqual(["anna", "my_config", "T", "1.0.0", "0.5.0"]);
+        expect(values).toEqual(["anna", "my_config", "T", "1.0.0", "0.5.1"]);
     });
 
     it("saves the settings, an empty title is unset", async () => {
@@ -57,7 +57,7 @@ describe("SettingsDialog", () => {
         await input(dialog, "Name").setValue("my_config");
         await dialog.get("form").trigger("submit");
         expect(dialog.emitted("save")).toEqual([
-            [{ author: "anna", name: "my_config", title: undefined, version: "1.0.0", requireLibrary: "0.5.0" }],
+            [{ author: "anna", name: "my_config", title: undefined, version: "1.0.0", requireLibrary: "0.5.1" }],
         ]);
     });
 
