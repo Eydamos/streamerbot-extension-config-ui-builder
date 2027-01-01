@@ -26,8 +26,9 @@ The repository includes project-level rules in [`AGENTS.md`](AGENTS.md) and prec
 
 ## Code coverage
 
-The test run **fails if the total line or branch coverage is below 90%**. The threshold is configured in the Vitest
-config. Run `npm test -- --coverage` to check it.
+`npm test -- --coverage` **fails if the total line or branch coverage is below 90%**. The threshold is configured in the
+Vitest config. `npm test` alone does not measure coverage. CI runs `npm run build` and this command on each pull
+request.
 
 ## Compile test
 
