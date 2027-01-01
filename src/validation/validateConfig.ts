@@ -102,7 +102,7 @@ export function validateConfig(config: Config): Problem[] {
         }
         const lines = field.multiline;
         if (lines !== undefined && !(Number.isInteger(lines) && lines >= 1 && lines <= MAX_INT)) {
-            report("MultilineInvalid", "A multiline text needs at least 1 line.", "multiline", field.id);
+            report("MultilineInvalid", `Lines must be a whole number from 1 to ${MAX_INT}.`, "multiline", field.id);
         }
     }
 
@@ -176,6 +176,16 @@ export function validateConfig(config: Config): Problem[] {
     }
     config.children.forEach((child) => checkNode(child, 1));
     return problems;
+}
+
+// The field goes to the end, so that a duplicate key is reported on it and not on the other node.
+export function validateElement(field: Field, config: Config): Problem[] {
+    const others = config.children.filter((node) => node.id !== field.id);
+    return validateConfig({ ...config, children: [...others, field] }).filter((problem) => problem.nodeId === field.id);
+}
+
+export function validateSettings(config: Config): Problem[] {
+    return validateConfig(config).filter((problem) => !problem.nodeId && problem.property);
 }
 
 function isMixed(children: ConfigNode[]): boolean {
