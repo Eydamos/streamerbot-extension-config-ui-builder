@@ -167,3 +167,51 @@
 .window footer button {
     min-width: 6rem;
 }
+
+.input-row .number-box {
+    flex: none;
+    width: 8rem;
+}
+
+.input-row .slider {
+    align-self: center;
+    accent-color: var(--color-accent);
+}
+
+.input-row .date-box {
+    flex: none;
+    width: 10rem;
+}
+
+.input-row .time-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+}
+
+.time-box input {
+    width: 7rem;
+}
+
+.dropdown {
+    position: relative;
+    display: flex;
+    flex: 1;
+}
+
+.dropdown::after {
+    content: "\2304";
+    position: absolute;
+    top: 0.1rem;
+    right: 0.75rem;
+}
+
+.option-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 18rem;
+    overflow: auto;
+}
