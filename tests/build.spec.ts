@@ -55,6 +55,10 @@ describe("build for file://", () => {
         expect(read("js/vendor/vue.runtime.global.prod.js")).toBe(readFileSync(source, "utf8"));
     });
 
+    it("ships the license with the page", () => {
+        expect(read("LICENSE")).toBe(readFileSync(new URL("../LICENSE", import.meta.url), "utf8"));
+    });
+
     it("ships the icons as files, not inside the script", () => {
         const pageIcons = Object.values(PAGE_ICONS);
         const names = [
