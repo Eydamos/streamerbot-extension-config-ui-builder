@@ -1,6 +1,14 @@
 import { normalizeCulture } from "../model/culture";
-import type { Config, ConfigNode, LocalizedText } from "../model/types";
-import { stringLiteral } from "./literal";
+import type { Config, ConfigNode, Field, LocalizedText, Option } from "../model/types";
+import {
+    dateLiteral,
+    dateTimeLiteral,
+    decimalLiteral,
+    durationLiteral,
+    integerLiteral,
+    stringLiteral,
+    timeLiteral,
+} from "./literal";
 
 const INDENT = "    ";
 
@@ -24,6 +32,7 @@ export function generateAction(config: Config): string {
     const definition = `ConfigDefinition definition = ${generateDefinition(config)};`;
     const body = [...definition.split("\n"), "", "ConfigUiResult result = ConfigUi.Show(definition, CPH);"];
     return [
+        ...(config.children.some(usesSystem) ? ["using System;"] : []),
         "using ExtensionConfigUi.Api;",
         "using ExtensionConfigUi.Api.Results;",
         "",
@@ -37,6 +46,22 @@ export function generateAction(config: Config): string {
 
 function indent(lines: string[]): string[] {
     return lines.map((line) => line && INDENT + line);
+}
+
+// DateTime and TimeSpan need "using System;".
+function usesSystem(node: ConfigNode): boolean {
+    switch (node.kind) {
+        case "page":
+        case "group":
+            return node.children.some(usesSystem);
+        case "time":
+        case "date":
+        case "dateTime":
+        case "duration":
+            return [node.default, node.min, node.max].some((value) => value !== undefined);
+        default:
+            return false;
+    }
 }
 
 // 'en' first without a language, then the other languages in alphabetical order.
@@ -80,29 +105,110 @@ function nodeCalls(node: ConfigNode, insidePage: boolean): string[] {
             calls.push(...node.children.flatMap((child) => nodeCalls(child, insidePage)));
             return lambdaCalls("Group", node.key, "g", calls);
         }
-        case "text": {
-            const calls = [...textCalls("Label", node.label), ...textCalls("Help", node.help)];
-            if (node.optional) {
-                calls.push(".Optional()");
-            }
-            const value = node.default?.trim();
-            if (value) {
-                calls.push(`.Default(${stringLiteral(value)})`);
-            }
-            if (node.multiline !== undefined) {
-                calls.push(`.Multiline(${node.multiline})`);
-            }
-            return lambdaCalls("Text", node.key, "f", calls);
-        }
-        case "bool": {
-            const calls = [...textCalls("Label", node.label), ...textCalls("Help", node.help)];
-            if (node.default) {
-                calls.push(".Default(true)");
-            }
-            if (node.asCheckbox) {
-                calls.push(".AsCheckbox()");
-            }
-            return lambdaCalls("Bool", node.key, "f", calls);
-        }
+        default:
+            return lambdaCalls(METHODS[node.kind], node.key, "f", fieldCalls(node));
+    }
+}
+
+const METHODS: Record<Field["kind"], string> = {
+    text: "Text",
+    integer: "Integer",
+    decimal: "Decimal",
+    bool: "Bool",
+    choice: "Choice",
+    multiChoice: "MultiChoice",
+    time: "Time",
+    date: "Date",
+    dateTime: "DateTime",
+    duration: "Duration",
+};
+
+function optionCalls(option: Option): string[] {
+    const cultures = Object.keys(option.label);
+    if (cultures.length === 1) {
+        return [`.Option(${stringLiteral(option.value)}, ${stringLiteral(option.label.en!)})`];
+    }
+    return lambdaCalls("Option", option.value, "o", textCalls("Label", option.label));
+}
+
+// The calls of the setters that have a value.
+function setters<T>(values: [method: string, value: T | undefined][], literal: (value: T) => string): string[] {
+    return values.flatMap(([method, value]) => (value === undefined ? [] : [`.${method}(${literal(value)})`]));
+}
+
+const RANGE_LITERALS = { time: timeLiteral, date: dateLiteral, dateTime: dateTimeLiteral };
+
+// The order of the calls: Label, Help, Optional, Option, Default, Min, Max, Step, Multiline, MinSelected,
+// MaxSelected and then the flags.
+function fieldCalls(field: Field): string[] {
+    const head = [...textCalls("Label", field.label), ...textCalls("Help", field.help)];
+    if (field.kind !== "bool" && field.optional) {
+        head.push(".Optional()");
+    }
+    return [...head, ...valueCalls(field)];
+}
+
+function valueCalls(field: Field): string[] {
+    const flag = (set: boolean, method: string) => (set ? [`.${method}()`] : []);
+    switch (field.kind) {
+        case "text":
+            return [
+                ...setters([["Default", field.default?.trim() || undefined]], stringLiteral),
+                ...setters([["Multiline", field.multiline]], String),
+            ];
+        case "bool":
+            return [...(field.default ? [".Default(true)"] : []), ...flag(field.asCheckbox, "AsCheckbox")];
+        case "integer":
+        case "decimal":
+            return [
+                ...setters(
+                    [
+                        ["Default", field.default],
+                        ["Min", field.min],
+                        ["Max", field.max],
+                        ["Step", field.step],
+                    ],
+                    field.kind === "integer" ? integerLiteral : decimalLiteral,
+                ),
+                ...flag(field.noSlider, "NoSlider"),
+            ];
+        case "choice":
+            return [...field.options.flatMap(optionCalls), ...setters([["Default", field.default]], stringLiteral)];
+        case "multiChoice":
+            return [
+                ...field.options.flatMap(optionCalls),
+                ...(field.default.length ? [`.Default(${field.default.map(stringLiteral).join(", ")})`] : []),
+                ...setters(
+                    [
+                        ["MinSelected", field.minSelected],
+                        ["MaxSelected", field.maxSelected],
+                    ],
+                    String,
+                ),
+                ...flag(field.asList, "AsList"),
+            ];
+        case "time":
+        case "date":
+        case "dateTime":
+            return setters(
+                [
+                    ["Default", field.default],
+                    ["Min", field.min],
+                    ["Max", field.max],
+                ],
+                RANGE_LITERALS[field.kind],
+            );
+        case "duration":
+            return [
+                ...setters(
+                    [
+                        ["Default", field.default],
+                        ["Min", field.min],
+                        ["Max", field.max],
+                    ],
+                    durationLiteral,
+                ),
+                ...flag(field.allowDays, "AllowDays"),
+            ];
     }
 }
