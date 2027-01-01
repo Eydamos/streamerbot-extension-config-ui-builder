@@ -1,0 +1,28 @@
+name: Compile test
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    compile:
+        # The library is a .NET Framework library.
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - run: npm ci
+
+            - name: Compile the generated code
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: scripts/compile-test.sh

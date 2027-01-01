@@ -29,6 +29,15 @@ The repository includes project-level rules in [`AGENTS.md`](AGENTS.md) and prec
 The test run **fails if the total line or branch coverage is below 90%**. The threshold is configured in the Vitest
 config. Run `npm test -- --coverage` to check it.
 
+## Compile test
+
+`scripts/compile-test.sh` compiles the generated C# code against the release of the library and runs `Build()`. It also
+compares the schema that the library writes with `tests/storage/reference-schema.txt`. The version comes from
+`src/model/library.ts`. CI runs the script on each pull request.
+
+To run it locally you need Windows (Git Bash), the [.NET SDK](https://dotnet.microsoft.com/download) and the
+[GitHub CLI](https://cli.github.com), and `npm ci` first.
+
 ## Code style
 
 Formatting rules live in `.editorconfig` and are independent of any IDE:
