@@ -6,6 +6,7 @@ import { validateSettings } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
 import ImportButton from "../ImportButton.vue";
 import ModalDialog from "../ModalDialog.vue";
+import { errorsOf } from "./errorsOf";
 import FormField from "./FormField.vue";
 import TextRows from "./TextRows.vue";
 
@@ -57,8 +58,7 @@ const inputs = [
 // A new config is empty on purpose, so the problems appear only after "Save".
 const problems = ref(props.config.author || props.config.name ? validateSettings(props.config) : []);
 
-const errors = (property: string) =>
-    problems.value.filter((problem) => problem.property === property).map((problem) => problem.message);
+const errors = errorsOf(problems);
 
 function save() {
     const settings: Settings = { ...values.value, title: fromRows(values.value.title) };

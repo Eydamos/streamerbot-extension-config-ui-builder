@@ -6,6 +6,7 @@ import type { Config, Page } from "../../model/types";
 import { validateElement } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
 import ModalDialog from "../ModalDialog.vue";
+import { errorsOf } from "./errorsOf";
 import FormField from "./FormField.vue";
 import TextRows from "./TextRows.vue";
 import IconPicker from "./IconPicker.vue";
@@ -26,8 +27,7 @@ const draft = reactive({
 });
 const problems = ref(original ? validateElement(original, props.config) : []);
 
-const errors = (property: string) =>
-    problems.value.filter((problem) => problem.property === property).map((problem) => problem.message);
+const errors = errorsOf(problems);
 
 function save() {
     const page: Page = {
