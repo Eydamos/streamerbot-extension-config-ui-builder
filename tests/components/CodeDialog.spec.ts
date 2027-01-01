@@ -57,6 +57,14 @@ describe("CodeDialog", () => {
         expect(dialog.find(".copied").exists()).toBe(false);
     });
 
+    it("offers the settings for a problem of a setting only", async () => {
+        const dialog = open(config([], { author: "" }));
+        const items = dialog.findAll("li");
+        expect(items.map((item) => item.find("button").exists())).toEqual([true, false]);
+        await items[0]!.get("button").trigger("click");
+        expect(dialog.emitted("settings")).toHaveLength(1);
+    });
+
     it("lists the problems instead of the code", () => {
         const dialog = open(config([]));
         expect(dialog.find("pre").exists()).toBe(false);

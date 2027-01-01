@@ -4,8 +4,10 @@
     --color-text: #ffffff;
     --color-surface: #2b2b2b;
     --color-border: #454545;
-    --color-hover: #383838;
     --color-success: #6ccb5f;
+    --color-error: #ff99a4;
+    --color-muted: #a0a0a0;
+    --color-accent: #1ab9b4;
 }
 
 body {
@@ -44,8 +46,28 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: var(--color-hover);
+button:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+input:not([type="checkbox"]),
+textarea {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+footer {
+    display: flex;
+    gap: 0.5rem;
 }
 
 .icon-button {
@@ -117,4 +139,83 @@ pre {
     to {
         opacity: 0;
     }
+}
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+dialog form footer {
+    justify-content: flex-end;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.form-field.check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+}
+
+.form-field.check .hint,
+.form-field.check .error {
+    grid-column: 2;
+}
+
+dialog footer button {
+    min-width: 6rem;
+}
+
+.error {
+    color: var(--color-error);
+    font-size: 0.85rem;
+}
+
+.error p {
+    margin: 0;
+}
+
+.choices {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.choices button {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.link {
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    text-decoration: underline;
+}
+
+.required {
+    color: var(--color-error);
+}
+
+.primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: #000000;
 }

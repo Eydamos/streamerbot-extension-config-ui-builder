@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const HINT = "The page could not load. Extract the whole archive, then open index.html again.";
 
 // Prettier does not split literals, so a line that starts with one can be longer.
-const LONG_LITERAL = /^\s*(return )?(["'`]|\/(?![/*]))/;
+const LONG_LITERAL = /^\s*(return |\w+: )?(["'`]|\/(?![/*]))/;
 
 describe("build for file://", () => {
     const outDir = mkdtempSync(join(tmpdir(), "builder-dist-"));
@@ -55,7 +55,8 @@ describe("build for file://", () => {
     });
 
     it("ships the icons as files, not inside the script", () => {
-        for (const name of ["dismiss_20_regular", "clipboard_20_regular"]) {
+        const names = ["dismiss", "clipboard", "add", "arrow_up", "arrow_down", "edit", "delete", "more_vertical"];
+        for (const name of names.map((icon) => `${icon}_20_regular`)) {
             expect(read(`assets/icons/${name}.svg`)).toContain('fill="#ffffff"');
         }
         expect(read("assets/icons/LICENSE.txt")).toContain("MIT License");
@@ -73,7 +74,8 @@ describe("build for file://", () => {
         window.eval(read("js/app.js"));
         const find = (selector: string) => window.document.querySelector(selector)?.textContent?.trim();
         expect(find("#app h1")).toBe("Config UI Builder (library 0.5.0)");
-        expect(find("#app button")).toBe("Show code");
+        const actions = [...window.document.querySelectorAll("#app header button")].map((b) => b.textContent.trim());
+        expect(actions).toEqual(["New", "Settings", "Show code"]);
         await window.happyDOM.close();
     });
 });
