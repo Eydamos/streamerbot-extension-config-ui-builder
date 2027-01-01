@@ -1,0 +1,17 @@
+<!-- Copied by scripts/compile-test.sh next to the generated Program.cs and the library of the release. -->
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <!-- What Streamer.bot compiles an action with. -->
+        <TargetFramework>net481</TargetFramework>
+        <LangVersion>7.3</LangVersion>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="ExtensionConfigUi">
+            <HintPath>lib/ExtensionConfigUi.dll</HintPath>
+        </Reference>
+        <!-- Streamer.bot has these two, the library needs them at run time. -->
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+        <PackageReference Include="Semver" Version="3.0.0" />
+    </ItemGroup>
+</Project>
