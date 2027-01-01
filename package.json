@@ -1,9 +1,31 @@
 {
     "name": "streamerbot-extension-config-ui-builder",
     "private": true,
-    "description": "Development tooling only (Prettier for Markdown, JSON and YAML). The app is not set up yet.",
+    "description": "Web page that builds the config window of Streamer.bot Config UI and generates the C# code.",
     "license": "SEE LICENSE IN LICENSE",
+    "type": "module",
+    "engines": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+    },
+    "scripts": {
+        "dev": "vite",
+        "build": "vue-tsc --noEmit && vite build",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "vue": "3.5.48"
+    },
     "devDependencies": {
-        "prettier": "3.10.1"
+        "@types/node": "26.6.12",
+        "@vitejs/plugin-vue": "6.1.2",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vue/test-utils": "2.6.0",
+        "@vue/tsconfig": "0.9.1",
+        "happy-dom": "21.0.4",
+        "prettier": "3.10.1",
+        "typescript": "6.0.3",
+        "vite": "8.4.6",
+        "vitest": "5.1.2",
+        "vue-tsc": "3.4.5"
     }
 }

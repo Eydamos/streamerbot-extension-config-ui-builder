@@ -7,7 +7,8 @@ Thanks for your interest in contributing! Contributions are welcome. Line ending
 1. Fork and clone the repository.
 2. Install Node.js (see [below](#installing-nodejs)) and run `npm ci`. Run `git config core.hooksPath .githooks` once to
    activate the Git hooks.
-3. Create a branch, make your change and run `npm run build` and `npm test`.
+3. Create a branch, make your change and run `npm run build` and `npm test`. `npm run dev` starts the development
+   server. `npm run build` writes the page to `dist/`. `dist/index.html` runs with a double click.
 4. Format your changes with `scripts/format.sh`.
 5. Open a pull request. Its title has to follow [Conventional Commits](#commit-messages). The pull request template
    lists what to check. For bugs and feature ideas, please open an issue first using the issue templates.
@@ -26,7 +27,7 @@ The repository includes project-level rules in [`AGENTS.md`](AGENTS.md) and prec
 ## Code coverage
 
 The test run **fails if the total line or branch coverage is below 90%**. The threshold is configured in the Vitest
-config.
+config. Run `npm test -- --coverage` to check it.
 
 ## Code style
 

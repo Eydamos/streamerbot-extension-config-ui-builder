@@ -1,0 +1,11 @@
+:root {
+    color-scheme: dark;
+    --color-bg: #202020;
+    --color-text: #ffffff;
+}
+
+body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: "Segoe UI", sans-serif;
+}
