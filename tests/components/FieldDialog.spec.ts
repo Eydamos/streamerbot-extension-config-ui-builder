@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import FieldDialog from "../../src/components/editor/FieldDialog.vue";
 import type { Config, Field } from "../../src/model/types";
 import { bool, config, text } from "../validation/builders";
-import { button, description, errors, input, isRequired } from "./form";
+import { choose, button, description, errors, input, isRequired } from "./form";
 
 const open = (field?: Field, value: Config = config([])) =>
     mount(FieldDialog, { props: { config: value, field }, attachTo: document.body });
@@ -17,7 +17,7 @@ describe("FieldDialog", () => {
 
     it("creates a text field without unset properties", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         await input(dialog, "Key").setValue("channel");
         await input(dialog, "Label").setValue("Channel");
         await submit(dialog);
@@ -31,7 +31,7 @@ describe("FieldDialog", () => {
 
     it("saves all properties of a text field", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         await input(dialog, "Key").setValue("a");
         await input(dialog, "Label").setValue("A");
         await input(dialog, "Help").setValue("Some help");
@@ -57,7 +57,7 @@ describe("FieldDialog", () => {
 
     it("uses a text box for the default only with more than one line", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         const tag = () => input(dialog, "Default").element.tagName;
         expect(tag()).toBe("INPUT");
         await input(dialog, "Lines").setValue("1");
@@ -75,7 +75,7 @@ describe("FieldDialog", () => {
 
     it("takes the lines as a number from 1 and reports text that is no number", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         const lines = input(dialog, "Lines");
         expect(lines.attributes()).toMatchObject({ type: "number", min: "1", step: "1" });
         Object.defineProperty(lines.element, "validity", { value: { badInput: true } });
@@ -86,8 +86,10 @@ describe("FieldDialog", () => {
 
     it("marks the required inputs and explains each input", async () => {
         const dialog = open();
-        expect(document.activeElement?.textContent).toBe("Text");
-        await button(dialog, "Text").trigger("click");
+        expect(document.activeElement?.textContent).toBe("Page");
+        await button(dialog, "Field").trigger("click");
+        expect(document.activeElement).toBe(input(dialog, "Type").element);
+        await choose(dialog, "Text");
         expect(document.activeElement).toBe(input(dialog, "Key").element);
         expect(["Key", "Label", "Help", "Default", "Lines"].map((name) => isRequired(dialog, name))).toEqual([
             true,
@@ -104,7 +106,7 @@ describe("FieldDialog", () => {
 
     it("explains the inputs of a toggle", async () => {
         const dialog = open();
-        await button(dialog, "Toggle").trigger("click");
+        await choose(dialog, "Toggle");
         for (const name of ["On by default", "Show as checkbox"]) {
             expect(description(dialog, name), name).not.toBe("");
         }
@@ -112,7 +114,7 @@ describe("FieldDialog", () => {
 
     it("has Save as the primary button before Cancel", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         const buttons = dialog.findAll("footer button");
         expect(buttons.map((b) => b.text())).toEqual(["Save", "Cancel"]);
         expect(buttons[0]!.classes()).toContain("primary");
@@ -120,7 +122,7 @@ describe("FieldDialog", () => {
 
     it("creates a toggle", async () => {
         const dialog = open();
-        await button(dialog, "Toggle").trigger("click");
+        await choose(dialog, "Toggle");
         await input(dialog, "Key").setValue("a");
         await input(dialog, "Label").setValue("A");
         await input(dialog, "On by default").setValue(true);
@@ -156,7 +158,7 @@ describe("FieldDialog", () => {
 
     it("shows the errors and does not save", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         await submit(dialog);
         expect(saved(dialog)).toBeUndefined();
         expect(errors(dialog, "Key")).toContain("is invalid");
@@ -165,7 +167,7 @@ describe("FieldDialog", () => {
 
     it("does not trim the key and checks the lines", async () => {
         const dialog = open();
-        await button(dialog, "Text").trigger("click");
+        await choose(dialog, "Text");
         await input(dialog, "Key").setValue("channel ");
         await input(dialog, "Label").setValue("A");
         await input(dialog, "Lines").setValue("0");

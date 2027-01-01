@@ -20,6 +20,17 @@ export function button(wrapper: VueWrapper, name: string) {
     return found;
 }
 
+/** Chooses what to add: the name of a field type, or "Group". */
+export async function choose(wrapper: VueWrapper, name: string) {
+    await wrapper
+        .findAll("button")
+        .find((candidate) => candidate.text() === "Field")
+        ?.trigger("click");
+    const select = input(wrapper, "Type");
+    const option = select.findAll("option").find((candidate) => candidate.text() === name);
+    await select.setValue(option!.attributes("value"));
+}
+
 /** The error messages that are linked to the input. */
 export function errors(wrapper: VueWrapper, label: string): string {
     const ids = input(wrapper, label).attributes("aria-describedby")?.split(" ") ?? [];

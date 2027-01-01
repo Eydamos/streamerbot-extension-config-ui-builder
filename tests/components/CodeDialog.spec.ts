@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { generateAction } from "../../src/codegen/generate";
 import CodeDialog from "../../src/components/code/CodeDialog.vue";
 import { copyText } from "../../src/components/code/copyText";
-import { config, text } from "../validation/builders";
+import { config, page, text } from "../validation/builders";
 
 vi.mock("../../src/components/code/copyText", () => ({ copyText: vi.fn() }));
 
@@ -63,6 +63,15 @@ describe("CodeDialog", () => {
         expect(items.map((item) => item.find("button").exists())).toEqual([true, false]);
         await items[0]!.get("button").trigger("click");
         expect(dialog.emitted("settings")).toHaveLength(1);
+    });
+
+    it("asks to show an empty page, and to edit what has another problem", async () => {
+        const dialog = open(config([page("p", []), page("q", [text("Bad")])]));
+        const links = dialog.findAll("li button");
+        await links[0]!.trigger("click");
+        await links[1]!.trigger("click");
+        expect(dialog.emitted("show")).toEqual([["p"]]);
+        expect(dialog.emitted("node")).toEqual([["Bad"]]);
     });
 
     it("lists the problems instead of the code", () => {

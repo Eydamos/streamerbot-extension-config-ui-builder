@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App.vue";
-import { button, input } from "./components/form";
+import { choose, button, input } from "./components/form";
 
 const mountApp = () => mount(App, { attachTo: document.body });
 
@@ -16,7 +16,7 @@ async function readyApp() {
 
 async function addText(app: VueWrapper, key: string, label: string) {
     await button(app, "Add field").trigger("click");
-    await button(app, "Text").trigger("click");
+    await choose(app, "Text");
     await input(app, "Key").setValue(key);
     await input(app, "Label").setValue(label);
     await app.get("form").trigger("submit");

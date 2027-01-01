@@ -1,93 +1,121 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from "vue";
-import type { Config, Field } from "../../model/types";
-import IconButton from "../IconButton.vue";
-import FieldPreview from "./FieldPreview.vue";
+import { computed, nextTick, provide, ref, useTemplateRef, watch } from "vue";
+import { childrenOf, findNode, parentOf } from "../../model/edit";
+import type { Config, Group, Page } from "../../model/types";
+import { validateConfig } from "../../validation/validateConfig";
+import { PREVIEW } from "./context";
+import NodeList from "./NodeList.vue";
+import PageContent from "./PageContent.vue";
+import PageNav from "./PageNav.vue";
+import { useDrag } from "./useDrag";
 
-const props = defineProps<{ config: Config }>();
-const emit = defineEmits<{ add: []; edit: [id: string]; remove: [id: string]; move: [id: string, offset: number] }>();
+// page: the chosen page. opened: which groups the user or a new group opened or closed.
+const props = defineProps<{ config: Config; page?: string; opened?: Record<string, boolean> }>();
+const emit = defineEmits<{
+    add: [parentId: string | undefined];
+    addPage: [parentId: string | undefined];
+    edit: [id: string];
+    remove: [id: string];
+    move: [id: string, offset: number];
+    relocate: [id: string, parentId: string | undefined, index: number];
+    "update:page": [id: string];
+}>();
 
-const body = useTemplateRef("body");
+const root = useTemplateRef("root");
 
-function focus(selector: string) {
-    body.value!.querySelector<HTMLElement>(selector)?.focus();
+// A subpage shows in the navigation and as a card. The focus stays on the side of the pressed button.
+const side = () => (document.activeElement?.closest(".window-body") ? ".window-body " : "");
+
+function focus(selector: string, within: string) {
+    const find = (query: string) => root.value!.querySelector<HTMLElement>(query);
+    (find(within + selector) ?? find(selector))?.focus();
 }
 
+const action = (id: string, name: string) =>
+    `[data-id="${id}"] > .field-actions [data-action="${name}"]:not(:disabled)`;
+
 // The list changes under the pressed button. Without this, keyboard users lose their place.
-async function move(id: string, offset: -1 | 1) {
+async function shift(id: string, offset: -1 | 1) {
+    const within = side();
     emit("move", id, offset);
     await nextTick();
     const [wanted, other] = offset < 0 ? ["up", "down"] : ["down", "up"];
-    const button = (action: string) => `[data-id="${id}"] [data-action="${action}"]:not(:disabled)`;
-    focus(body.value!.querySelector(button(wanted!)) ? button(wanted!) : button(other!));
+    focus(root.value!.querySelector(action(id, wanted!)) ? action(id, wanted!) : action(id, other!), within);
 }
 
-async function remove(index: number) {
-    emit("remove", fields.value[index]!.id);
+async function remove(id: string) {
+    const parentId = parentOf(props.config, id)?.id;
+    const index = childrenOf(props.config, parentId).findIndex((node) => node.id === id);
+    const within = side();
+    const shown = selected.value?.id;
+    emit("remove", id);
     await nextTick();
-    const next = fields.value[Math.min(index, fields.value.length - 1)];
-    focus(next ? `[data-id="${next.id}"] [data-action="edit"]` : ".add");
-}
-
-// The dragged field and the place where it would land.
-const dragged = ref<string>();
-const target = ref(0);
-
-function startDrag(event: DragEvent, id: string) {
-    const field = (event.target as HTMLElement).closest<HTMLElement>(".field")!;
-    // Firefox starts a drag only with data. The own type keeps it out of text inputs.
-    event.dataTransfer?.setData("text/x-field", id);
-    event.dataTransfer?.setDragImage(field, field.offsetWidth, 0);
-    dragged.value = id;
-    target.value = fields.value.findIndex((field) => field.id === id);
-}
-
-// The place is the number of other fields above the pointer. So the space above the first field counts as first place.
-function dragOver(event: DragEvent) {
-    if (dragged.value === undefined) {
+    // The question before a deletion can be answered with no.
+    if (findNode(props.config, id)) {
         return;
     }
-    event.preventDefault();
-    const others = [...body.value!.querySelectorAll<HTMLElement>(".field")].filter(
-        (element) => element.dataset.id !== dragged.value,
-    );
-    target.value = others.filter((element) => {
-        const { top, height } = element.getBoundingClientRect();
-        return top + height / 2 < event.clientY;
-    }).length;
-}
-
-function endDrag() {
-    dragged.value = undefined;
-}
-
-function dragLeave(event: DragEvent) {
-    // Also fires between the children of the window.
-    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) {
-        target.value = fields.value.findIndex((field) => field.id === dragged.value);
+    const siblings = childrenOf(props.config, parentId);
+    const next = siblings[Math.min(index, siblings.length - 1)];
+    // When the chosen page is gone, show a page next to it and not the first one.
+    if (shown && !findNode(props.config, shown)) {
+        const near = next ?? (parentId ? findNode(props.config, parentId) : undefined);
+        if (near?.kind === "page") {
+            select(near.id);
+            await nextTick();
+        }
     }
+    focus(next ? action(next.id, "edit") : `[data-add="${parentId ?? ""}"]`, within);
 }
 
-function drop() {
-    const index = fields.value.findIndex((field) => field.id === dragged.value);
-    if (index >= 0 && index !== target.value) {
-        emit("move", dragged.value!, target.value - index);
-    }
-    endDrag();
-}
+// Which groups are open. The parent adds what a new or changed group, or a link to one, asks for.
+const opened = ref<Record<string, boolean>>({ ...props.opened });
+watch(
+    () => props.opened,
+    (asked) => Object.assign(opened.value, asked),
+);
+const isOpen = (group: Group) => opened.value[group.id] ?? group.expanded;
 
-// The order on screen: during a drag the field is already at its new place.
-const shown = computed(() => {
-    const list = [...fields.value];
-    const index = list.findIndex((field) => field.id === dragged.value);
-    if (index >= 0) {
-        list.splice(target.value, 0, ...list.splice(index, 1));
-    }
-    return list;
+// The chosen page as long as it exists, else the first one.
+const chosen = ref(props.page);
+const selected = computed(() => {
+    const found = props.page && props.page !== chosen.value ? props.page : chosen.value;
+    const node = found === undefined ? undefined : findNode(props.config, found);
+    return node?.kind === "page" ? node : (props.config.children.find((child) => child.kind === "page") as Page);
 });
 
-// shortcut: only fields on the top level, step 5 adds groups and pages.
-const fields = computed(() => props.config.children as Field[]);
+function select(id: string) {
+    chosen.value = id;
+    emit("update:page", id);
+}
+
+const problems = computed(() => {
+    const byNode = new Map<string, string>();
+    for (const { nodeId, message } of validateConfig(props.config)) {
+        if (nodeId) {
+            byNode.set(nodeId, [byNode.get(nodeId), message].filter(Boolean).join("\n"));
+        }
+    }
+    return byNode;
+});
+
+const drag = useDrag(
+    () => props.config,
+    (id, parentId, index) => emit("relocate", id, parentId, index),
+);
+
+provide(PREVIEW, {
+    config: () => props.config,
+    drag,
+    add: (parentId) => emit("add", parentId),
+    addPage: (parentId) => emit("addPage", parentId),
+    edit: (id) => emit("edit", id),
+    remove,
+    shift,
+    isOpen,
+    toggle: (group) => (opened.value[group.id] = !isOpen(group)),
+    select,
+    problem: (id) => problems.value.get(id),
+});
 
 const title = computed(
     () =>
@@ -102,61 +130,21 @@ const title = computed(
 </script>
 
 <template>
-    <section class="window" aria-label="Preview" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="drop">
+    <section
+        ref="root"
+        class="window"
+        aria-label="Preview"
+        @dragover="drag.overWindow($event, !selected)"
+        @dragleave="drag.leave"
+        @drop.prevent="drag.drop()"
+    >
         <p class="window-title">{{ title }}</p>
-        <div ref="body" class="window-body">
-            <div
-                v-for="(field, index) in shown"
-                :key="field.id"
-                class="field"
-                :class="{ dragged: dragged === field.id }"
-                :data-id="field.id"
-            >
-                <FieldPreview :field="field" />
-                <div class="field-actions">
-                    <!-- For the mouse. Keyboards and screen readers use the arrows. -->
-                    <span
-                        class="drag"
-                        draggable="true"
-                        aria-hidden="true"
-                        title="Drag to move"
-                        @dragstart="startDrag($event, field.id)"
-                        @dragend="endDrag"
-                    >
-                        <img :src="`./assets/icons/more_vertical_20_regular.svg`" alt="" draggable="false" />
-                    </span>
-                    <IconButton
-                        class="move"
-                        icon="arrow_up"
-                        :label="`Move ${field.label.en} up`"
-                        :disabled="index === 0"
-                        data-action="up"
-                        @click="move(field.id, -1)"
-                    />
-                    <IconButton
-                        class="move"
-                        icon="arrow_down"
-                        :label="`Move ${field.label.en} down`"
-                        :disabled="index === fields.length - 1"
-                        data-action="down"
-                        @click="move(field.id, 1)"
-                    />
-                    <IconButton
-                        data-action="edit"
-                        icon="edit"
-                        :label="`Edit ${field.label.en}`"
-                        @click="$emit('edit', field.id)"
-                    />
-                    <IconButton icon="delete" :label="`Delete ${field.label.en}`" @click="remove(index)" />
-                </div>
-            </div>
-            <IconButton
-                icon="add"
-                label="Add field"
-                class="add"
-                :class="{ big: !fields.length }"
-                @click="$emit('add')"
-            />
+        <div v-if="selected" class="pages">
+            <PageNav :selected="selected" />
+            <PageContent :page="selected" />
+        </div>
+        <div v-else class="window-body">
+            <NodeList add-label="Add field" />
         </div>
         <footer>
             <button type="button" class="primary" disabled>Save</button>

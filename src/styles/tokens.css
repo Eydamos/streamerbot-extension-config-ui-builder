@@ -229,10 +229,13 @@ select {
     font: inherit;
 }
 
-dialog .choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: 0.5rem;
+/* The question for a page or a field needs no more than its two buttons. */
+dialog:has(> .choices) {
+    width: fit-content;
+}
+
+.choices button {
+    min-width: 9rem;
 }
 
 .notes {
@@ -277,5 +280,40 @@ dialog .choices {
 }
 
 .duration-text {
+    flex-basis: 100%;
+}
+
+.icon-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.icon-picker legend {
+    padding: 0 0 0.25rem;
+}
+
+.icon-picker label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.icon-picker label:has(:checked) {
+    border-color: var(--color-accent);
+}
+
+.icon-picker img {
+    display: block;
+}
+
+.icon-picker .hint {
     flex-basis: 100%;
 }

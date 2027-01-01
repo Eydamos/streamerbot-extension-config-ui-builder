@@ -49,8 +49,8 @@
     transform: translateY(-60%);
 }
 
-.field:hover .field-actions,
-.field:has(.field-actions :focus-visible) .field-actions {
+.field:hover > .field-actions,
+.field:has(> .field-actions :focus-visible) > .field-actions {
     opacity: 1;
     pointer-events: auto;
 }
@@ -214,4 +214,154 @@
     gap: 0.5rem;
     max-height: 18rem;
     overflow: auto;
+}
+
+.sr-only {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.pages {
+    display: flex;
+    flex: 1;
+}
+
+.pages .window-body {
+    min-width: 0;
+}
+
+.page-nav {
+    display: flex;
+    flex-direction: column;
+    width: 11rem;
+    padding: 0.5rem;
+}
+
+.nav-item,
+.card,
+.group {
+    position: relative;
+    border-radius: 6px;
+}
+
+/* Padding and no gap: between two entries the pointer is always on one of them. */
+.nav-item {
+    padding: 0.25rem 0;
+}
+
+.page-nav > .add-page {
+    margin-top: 0.25rem;
+}
+
+.nav-item.below {
+    margin-left: 1.25rem;
+}
+
+.nav-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.5rem;
+    border-color: transparent;
+    background: none;
+    text-align: left;
+}
+
+.nav-item.selected .nav-button {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+}
+
+.page-title {
+    margin: 0;
+}
+
+.card-button {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    width: 100%;
+    padding: 0.75rem 1rem;
+}
+
+.subtitle {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.group {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 1rem;
+}
+
+.group-toggle {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    padding: 0.75rem 1rem;
+    border: none;
+    background: none;
+    text-align: left;
+}
+
+.group-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.group-body.off > .field {
+    opacity: 0.5;
+}
+
+.group-ghost {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--color-border);
+}
+
+.dragged {
+    opacity: 0.4;
+}
+
+.invalid {
+    outline: 2px solid var(--color-error);
+    outline-offset: 2px;
+}
+
+.drop-target {
+    outline: 2px dashed var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* The tools of a node show for the node itself, not for the groups around it. */
+.nav-item:hover > .field-actions,
+.card:hover > .field-actions,
+.group:has(> .group-head:hover) > .field-actions,
+.group > .field-actions:hover,
+.nav-item:has(> .field-actions :focus-visible) > .field-actions,
+.card:has(> .field-actions :focus-visible) > .field-actions,
+.group:has(> .field-actions :focus-visible) > .field-actions {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* A navigation entry is low, so its tools lie inside it and do not cover the entry above. */
+.nav-item > .field-actions {
+    top: 50%;
+    transform: translateY(-50%);
 }
