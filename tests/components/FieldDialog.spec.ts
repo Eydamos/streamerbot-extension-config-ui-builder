@@ -162,7 +162,7 @@ describe("FieldDialog", () => {
         await submit(dialog);
         expect(saved(dialog)).toBeUndefined();
         expect(errors(dialog, "Key")).toContain("is invalid");
-        expect(errors(dialog, "Label")).toContain("is empty");
+        expect(errors(dialog, "Label")).toContain("needs an English text");
     });
 
     it("does not trim the key and checks the lines", async () => {

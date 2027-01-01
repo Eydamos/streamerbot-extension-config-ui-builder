@@ -7,6 +7,8 @@ export interface Config {
     title?: LocalizedText;
     version?: string;
     requireLibrary?: string;
+    /** Languages besides 'en' that the dialogs offer, also before any text uses them. */
+    languages?: string[];
     children: ConfigNode[];
 }
 

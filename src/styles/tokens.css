@@ -256,14 +256,22 @@ dialog:has(> .choices) {
 
 .option {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-start;
     align-self: stretch;
     gap: 0.35rem;
 }
 
-.option > input {
-    flex: 1;
+/* Value and labels share the width. On a narrow screen the labels go below the value. */
+.option > input,
+.option > .text-rows {
+    flex: 1 1 8rem;
     min-width: 0;
+}
+
+/* Wider than the value, because the code and the remove button take their share. */
+.option > .text-rows {
+    flex-basis: 16rem;
 }
 
 .duration {
@@ -316,4 +324,31 @@ dialog:has(> .choices) {
 
 .icon-picker .hint {
     flex-basis: 100%;
+}
+
+.text-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.text-row > input,
+.text-row > textarea {
+    flex: 1;
+    min-width: 0;
+}
+
+.culture {
+    align-self: center;
+    min-width: 2.5rem;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+/* As high as a one-line input, also beside a tall text box. */
+.text-row > .icon-button {
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
 }

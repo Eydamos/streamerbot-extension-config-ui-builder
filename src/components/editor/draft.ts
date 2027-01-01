@@ -1,5 +1,5 @@
-import { withEnglish, withOptionalEnglish } from "../../model/localized";
-import type { Field, FieldKind, LocalizedText } from "../../model/types";
+import { fromRows, type TextRow, toRows } from "../../model/localized";
+import type { Field, FieldKind } from "../../model/types";
 
 export const KIND_NAMES: Record<FieldKind, string> = {
     text: "Text",
@@ -20,8 +20,7 @@ export interface OptionDraft {
     /** Identifies the row, because the value can change. */
     row: number;
     value: string;
-    label: string;
-    original?: LocalizedText;
+    label: TextRow[];
     isDefault: boolean;
 }
 
@@ -31,8 +30,10 @@ export type DurationDraft = Record<"d" | "h" | "m" | "s", string>;
 export interface Draft {
     kind?: FieldKind;
     key: string;
-    label: string;
-    help: string;
+    label: TextRow[];
+    help: TextRow[];
+    /** The languages of the config, which each new text offers. */
+    cultures: string[];
     optional: boolean;
     /** Default of text, number, time and date fields. */
     default: string;
@@ -55,7 +56,12 @@ export interface Draft {
 
 let rows = 0;
 
-export const newOption = (): OptionDraft => ({ row: ++rows, value: "", label: "", isDefault: false });
+export const newOption = (cultures: string[] = []): OptionDraft => ({
+    row: ++rows,
+    value: "",
+    label: toRows(undefined, cultures),
+    isDefault: false,
+});
 
 const UNITS = { d: 86400, h: 3600, m: 60, s: 1 };
 
@@ -84,12 +90,13 @@ function seconds(parts: DurationDraft, allowDays: boolean): number | undefined {
     return entries.reduce((sum, [text, size]) => sum + (/^\d*$/.test(text) ? Number(text) * size : NaN), 0);
 }
 
-export function toDraft(field?: Field): Draft {
+export function toDraft(field?: Field, cultures: string[] = []): Draft {
     const draft: Draft = {
         kind: field?.kind,
         key: field?.key ?? "",
-        label: field?.label.en ?? "",
-        help: field?.help?.en ?? "",
+        label: toRows(field?.label, cultures),
+        help: toRows(field?.help, cultures),
+        cultures,
         optional: false,
         default: "",
         min: "",
@@ -148,8 +155,7 @@ export function toDraft(field?: Field): Draft {
             const options = field.options.map(({ value, label }) => ({
                 ...newOption(),
                 value,
-                label: label.en ?? "",
-                original: label,
+                label: toRows(label, cultures),
                 isDefault: defaults.includes(value),
             }));
             if (field.kind === "choice") {
@@ -167,8 +173,8 @@ export function toField(draft: Draft, original?: Field): Field {
     const base = {
         id: original?.id ?? crypto.randomUUID(),
         key: draft.key,
-        label: withEnglish(original?.label, draft.label),
-        help: withOptionalEnglish(original?.help, draft.help),
+        label: fromRows(draft.label) ?? {},
+        help: fromRows(draft.help),
     };
     const kind = draft.kind!;
     if (kind === "bool") {
@@ -181,7 +187,7 @@ export function toField(draft: Draft, original?: Field): Field {
         const text = draft[property].trim();
         return draft.bad[property] ? NaN : text ? Number(text) : undefined;
     };
-    const options = draft.options.map(({ value, label, original }) => ({ value, label: withEnglish(original, label) }));
+    const options = draft.options.map(({ value, label }) => ({ value, label: fromRows(label) ?? {} }));
     const chosen = draft.options.filter((option) => option.isDefault).map((option) => option.value);
     switch (kind) {
         case "text": {

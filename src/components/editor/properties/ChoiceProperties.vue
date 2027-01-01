@@ -13,7 +13,7 @@ const limits = [
 </script>
 
 <template>
-    <OptionList v-model="draft.options" :single="draft.kind === 'choice'" :errors="errors" />
+    <OptionList v-model="draft.options" :single="draft.kind === 'choice'" :cultures="draft.cultures" :errors="errors" />
     <template v-if="draft.kind === 'multiChoice'">
         <FormField
             v-for="limit in limits"

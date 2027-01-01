@@ -2,12 +2,14 @@
 import { computed, ref, useTemplateRef, type Component } from "vue";
 import { changeType, sharesValues } from "../../model/changeType";
 import type { allowedKinds } from "../../model/edit";
+import { usedCultures } from "../../model/localized";
 import type { Config, Field, FieldKind } from "../../model/types";
 import { validateElement } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
 import ModalDialog from "../ModalDialog.vue";
 import { KIND_NAMES, toDraft, toField } from "./draft";
 import FormField from "./FormField.vue";
+import TextRows from "./TextRows.vue";
 import BoolProperties from "./properties/BoolProperties.vue";
 import ChoiceProperties from "./properties/ChoiceProperties.vue";
 import DurationProperties from "./properties/DurationProperties.vue";
@@ -37,7 +39,8 @@ const kinds = Object.keys(KIND_NAMES) as FieldKind[];
 
 // The dialog works on a draft, so that "Cancel" changes nothing.
 const original = props.field;
-const draft = ref(toDraft(original));
+const cultures = usedCultures(props.config);
+const draft = ref(toDraft(original, cultures));
 const notes = ref<string[]>([]);
 const problems = ref(original ? validateElement(original, props.config) : []);
 const properties = computed(() => PROPERTIES[draft.value.kind!]);
@@ -67,7 +70,7 @@ function switchType(event: Event) {
     const typed = toField(draft.value, original);
     const fromTyped = !original || (kind !== original.kind && sharesValues(typed.kind, kind));
     const changed = changeType(fromTyped ? typed : original, kind);
-    const next = toDraft(changed.field);
+    const next = toDraft(changed.field, cultures);
     // The rows are kept as they are, also unfinished ones.
     const isChoice = (type: FieldKind) => type === "choice" || type === "multiChoice";
     if (fromTyped && isChoice(before) && isChoice(kind)) {
@@ -152,23 +155,20 @@ function save() {
                         :aria-describedby="describedby"
                     />
                 </FormField>
-                <FormField
-                    v-slot="{ id, describedby }"
+                <TextRows
+                    v-model="draft.label"
                     label="Label"
                     hint="Text above the input in the config window."
                     required
                     :errors="errors('label')"
-                >
-                    <input :id="id" v-model="draft.label" aria-required="true" :aria-describedby="describedby" />
-                </FormField>
-                <FormField
-                    v-slot="{ id, describedby }"
+                />
+                <TextRows
+                    v-model="draft.help"
                     label="Help"
                     hint="Explanation below the input in the config window."
+                    multiline
                     :errors="errors('help')"
-                >
-                    <textarea :id="id" v-model="draft.help" rows="2" :aria-describedby="describedby" />
-                </FormField>
+                />
                 <FormField
                     v-if="draft.kind !== 'bool'"
                     v-slot="{ id, describedby }"
