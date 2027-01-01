@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import CodeDialog from "./components/code/CodeDialog.vue";
 import FieldDialog from "./components/editor/FieldDialog.vue";
 import GroupDialog from "./components/editor/GroupDialog.vue";
 import PageDialog from "./components/editor/PageDialog.vue";
 import SettingsDialog from "./components/editor/SettingsDialog.vue";
+import ImportButton from "./components/ImportButton.vue";
 import ConfigPreview from "./components/preview/ConfigPreview.vue";
 import { allowedKinds, findNode, moveNode, newConfig, parentOf, removeNode, saveNode, shiftNode } from "./model/edit";
 import { LIBRARY_VERSION } from "./model/library";
 import { removeCulture } from "./model/localized";
 import type { Config, Field, Group, Page } from "./model/types";
+import { loadConfig, storeConfig } from "./storage/browserStore";
+import { download } from "./storage/download";
+import { readSchema } from "./storage/readSchema";
+import { fileName, writeSchema } from "./storage/writeSchema";
+import { validateConfig } from "./validation/validateConfig";
 
 type OpenDialog =
     | { name: "code" }
@@ -18,9 +24,13 @@ type OpenDialog =
     | { name: "group"; group?: Group; parentId?: string }
     | { name: "page"; page?: Page; parentId?: string };
 
-const config = reactive<Config>(newConfig());
-// A new config starts with its settings, because author and name are required.
-const open = ref<OpenDialog | undefined>({ name: "settings", firstRun: true });
+const stored = loadConfig();
+const config = reactive<Config>(stored.config ?? newConfig());
+const notSaved = ref(!!stored.unavailable);
+// A config without author or name starts with its settings, because both are required.
+const open = ref<OpenDialog | undefined>(
+    config.author && config.name ? undefined : { name: "settings", firstRun: true },
+);
 // What the preview shows: the chosen page, and the groups to open because they are new or linked to.
 const page = ref<string>();
 const opened = ref<Record<string, boolean>>({});
@@ -111,17 +121,60 @@ function applySettings(settings: Partial<Config>) {
     open.value = undefined;
 }
 
+function replaceConfig(next: Config) {
+    // Object.assign alone keeps what only the old config has, such as a title.
+    delete config.title;
+    delete config.version;
+    delete config.requireLibrary;
+    delete config.languages;
+    Object.assign(config, next);
+    page.value = undefined;
+    opened.value = {};
+}
+
 function startNew() {
     if (window.confirm("Discard the current config?")) {
-        // Object.assign keeps the title, which a new config does not have.
-        delete config.title;
-        delete config.languages;
-        Object.assign(config, newConfig());
-        page.value = undefined;
-        opened.value = {};
+        replaceConfig(newConfig());
         open.value = { name: "settings", firstRun: true };
     }
 }
+
+function importSchema(text: string) {
+    const result = readSchema(text);
+    if ("error" in result) {
+        window.alert(`This file cannot be imported. ${result.error}`);
+        return;
+    }
+    const hasContent = config.children.length || config.title || config.languages?.length;
+    if (!hasContent || window.confirm("Replace the current config?")) {
+        replaceConfig(result.config);
+        open.value = undefined;
+    }
+}
+
+function exportSchema() {
+    // The code dialog lists the problems.
+    if (validateConfig(config).length) {
+        open.value = { name: "code" };
+    } else {
+        download(fileName(config), writeSchema(config));
+    }
+}
+
+watch(
+    config,
+    () => {
+        notSaved.value = !storeConfig(config);
+    },
+    { deep: true },
+);
+
+// An alert, because a notice on the page would be behind the first dialog.
+onMounted(() => {
+    if (stored.broken) {
+        window.alert("The saved config could not be read. A copy stays in the browser storage. You start empty.");
+    }
+});
 </script>
 
 <template>
@@ -129,10 +182,15 @@ function startNew() {
         <h1>Config UI Builder (library {{ LIBRARY_VERSION }})</h1>
         <div class="actions">
             <button type="button" @click="startNew">New</button>
+            <ImportButton @file="importSchema" />
+            <button type="button" @click="exportSchema">Export</button>
             <button type="button" @click="open = { name: 'settings' }">Settings</button>
             <button type="button" @click="open = { name: 'code' }">Show code</button>
         </div>
     </header>
+    <p role="status" class="not-saved">
+        {{ notSaved ? "The config is not saved in this browser. Use Export to keep it." : "" }}
+    </p>
     <main>
         <ConfigPreview
             v-model:page="page"
@@ -160,6 +218,7 @@ function startNew() {
         v-else-if="open?.name === 'settings'"
         :config="config"
         :first-run="open.firstRun"
+        @import="importSchema"
         @save="applySettings"
         @close="open = undefined"
     />

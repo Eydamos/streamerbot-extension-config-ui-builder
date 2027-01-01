@@ -10,6 +10,12 @@ to a preview and copy the generated C# code into your Streamer.bot action.
 
 > **Status:** Early development. Not usable yet.
 
+## Save, export and import
+
+The browser keeps your config. **Export** saves a config without problems as a `.json` file. The file has the same
+content as the global variable `<name>_schema` that the library writes. **Import** reads such a file, also the content
+of that variable.
+
 ## Versioning and releases
 
 This project uses [Semantic Versioning](https://semver.org).

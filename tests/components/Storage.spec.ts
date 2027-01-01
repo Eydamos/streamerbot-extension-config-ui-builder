@@ -1,0 +1,152 @@
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../../src/App.vue";
+import { writeSchema } from "../../src/storage/writeSchema";
+import { stubStorage } from "../storage/stubStorage";
+import { bool, config, range } from "../validation/builders";
+import { button, input } from "./form";
+
+const KEY = "config-ui-builder";
+const stored = () => JSON.parse(localStorage.getItem(KEY)!).config;
+const put = (value: object) => localStorage.setItem(KEY, JSON.stringify({ format: 1, config: value }));
+
+describe("storage of the app", () => {
+    let app: VueWrapper;
+    const start = () => (app = mount(App, { attachTo: document.body }));
+
+    afterEach(() => {
+        app.unmount();
+        document.body.innerHTML = "";
+        localStorage.clear();
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    async function pick(text: string) {
+        const file = app.get<HTMLInputElement>('input[type="file"]');
+        Object.defineProperty(file.element, "files", { value: [new File([text], "a.json")], configurable: true });
+        await file.trigger("change");
+        await vi.waitFor(() => expect(file.element.value).toBe(""));
+        await flushPromises();
+    }
+
+    it("stores every change and shows it again after a reload, without the settings dialog", async () => {
+        start();
+        await input(app, "Author").setValue("anna");
+        await input(app, "Name").setValue("my_config");
+        await app.get("dialog form").trigger("submit");
+        await flushPromises();
+        expect(stored()).toMatchObject({ author: "anna", name: "my_config" });
+
+        app.unmount();
+        start();
+        expect(app.find("dialog").exists()).toBe(false);
+        expect(app.text()).toContain("My Config");
+    });
+
+    it("tells about unreadable data and starts empty", () => {
+        localStorage.setItem(KEY, "{");
+        const alert = vi.fn();
+        vi.stubGlobal("alert", alert);
+        start();
+        expect(alert).toHaveBeenCalledWith(expect.stringContaining("could not be read"));
+        expect(input(app, "Author").element.value).toBe("");
+    });
+
+    it("keeps a hint while the browser does not save", async () => {
+        const stored = JSON.stringify({ format: 1, config: config([]) });
+        stubStorage({
+            getItem: () => stored,
+            setItem: () => {
+                throw new Error("full");
+            },
+        });
+        start();
+        expect(app.find('[role="status"]').text()).toBe("");
+        await button(app, "Add a language").trigger("click");
+        await input(app, "Language code").setValue("de");
+        await app.get("dialog form").trigger("submit");
+        await flushPromises();
+        expect(app.get('[role="status"]').text()).toContain("Use Export to keep it");
+    });
+
+    it("imports a file twice, and asks before it replaces elements", async () => {
+        const confirm = vi.fn(() => false);
+        vi.stubGlobal("confirm", confirm);
+        start();
+        const schema = writeSchema(config([bool("debug", { label: { en: "Debug" } })]));
+
+        // Nothing to lose at first, and the import ends the first dialog.
+        await pick(schema);
+        expect(confirm).not.toHaveBeenCalled();
+        expect(app.find("dialog").exists()).toBe(false);
+        expect(stored().children).toHaveLength(1);
+
+        const id = stored().children[0].id;
+        await pick(schema);
+        expect(confirm).toHaveBeenCalledWith("Replace the current config?");
+        expect(stored().children[0].id).toBe(id);
+
+        confirm.mockReturnValue(true);
+        await pick(schema);
+        expect(stored().children[0].id).not.toBe(id);
+    });
+
+    it("keeps the config when a file cannot be read, and says why", async () => {
+        put(config([bool("a")]));
+        const alert = vi.fn();
+        vi.stubGlobal("alert", alert);
+        start();
+        await pick("{");
+        expect(alert).toHaveBeenCalledWith("This file cannot be imported. The file is not JSON.");
+        expect(stored().children).toHaveLength(1);
+    });
+
+    it("says when the chosen file cannot be read", async () => {
+        const alert = vi.fn();
+        vi.stubGlobal("alert", alert);
+        start();
+        vi.spyOn(File.prototype, "text").mockRejectedValue(new Error("gone"));
+        await pick("{}");
+        expect(alert).toHaveBeenCalledWith("This file cannot be imported. It could not be read.");
+    });
+
+    it("keeps an imported language when its last text goes", async () => {
+        start();
+        await pick(writeSchema(config([bool("a", { label: { en: "A", de: "B" } })])));
+        expect(stored().languages).toEqual(["de"]);
+    });
+
+    it("shows a date in English for a language that has no valid code", async () => {
+        put(config([range("day", { default: "2027-01-31", label: { en: "Day", "x!": "Q" } })]));
+        start();
+        await input(app, "Preview language").setValue("x!");
+        await flushPromises();
+        expect(app.get<HTMLInputElement>(".date-box").element.value).toBe("1/31/2027");
+        expect(app.text()).toContain("Q");
+    });
+
+    it("exports the schema as a file", async () => {
+        put(config([bool("a")]));
+        start();
+        const blobs: Blob[] = [];
+        vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+            blobs.push(blob as Blob);
+            return "blob:1";
+        });
+        const names: string[] = [];
+        vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+            names.push(this.download);
+        });
+        await button(app, "Export").trigger("click");
+        expect(names).toEqual(["anna-example.json"]);
+        expect(await blobs[0]!.text()).toBe(writeSchema(config([bool("a")])));
+    });
+
+    it("shows the problems instead of a file", async () => {
+        put(config([]));
+        start();
+        await button(app, "Export").trigger("click");
+        expect(app.get("dialog").text()).toContain("The config has no fields, groups or pages.");
+    });
+});

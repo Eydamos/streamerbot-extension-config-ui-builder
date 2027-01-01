@@ -87,7 +87,7 @@ describe("build for file://", () => {
         const find = (selector: string) => window.document.querySelector(selector)?.textContent?.trim();
         expect(find("#app h1")).toBe("Config UI Builder (library 0.5.0)");
         const actions = [...window.document.querySelectorAll("#app header button")].map((b) => b.textContent.trim());
-        expect(actions).toEqual(["New", "Settings", "Show code"]);
+        expect(actions).toEqual(["New", "Import", "Export", "Settings", "Show code"]);
         await window.happyDOM.close();
     });
 });
