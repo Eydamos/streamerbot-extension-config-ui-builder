@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { childrenOf, parentOf } from "../../model/edit";
 import type { ConfigNode } from "../../model/types";
 import IconButton from "../IconButton.vue";
+import { iconSource } from "../icons";
 import { usePreview, useText } from "./context";
 import { nodeName } from "./nodeName";
 
@@ -26,7 +27,7 @@ const name = computed(() => nodeName(props.node, text));
             @dragstart="preview.drag.start($event, node.id)"
             @dragend="preview.drag.end()"
         >
-            <img :src="`./assets/icons/more_vertical_20_regular.svg`" alt="" draggable="false" />
+            <img :src="iconSource('more_vertical')" alt="" draggable="false" />
         </span>
         <IconButton
             class="move"

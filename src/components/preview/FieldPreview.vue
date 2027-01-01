@@ -5,6 +5,7 @@ import ChoicePreview from "./fields/ChoicePreview.vue";
 import NumberPreview from "./fields/NumberPreview.vue";
 import TextPreview from "./fields/TextPreview.vue";
 import TimePreview from "./fields/TimePreview.vue";
+import { iconSource } from "../icons";
 import { useText } from "./context";
 
 const props = defineProps<{ field: Field }>();
@@ -42,7 +43,7 @@ const clearable = computed(() => {
         <div class="input-row">
             <component :is="CONTROLS[field.kind]" :id="id" :field="field" />
             <span v-if="clearable" class="clear" aria-hidden="true">
-                <img :src="`./assets/icons/dismiss_20_regular.svg`" alt="" />
+                <img :src="iconSource('dismiss')" alt="" />
             </span>
         </div>
         <p v-if="field.help" class="help">{{ text(field.help) }}</p>

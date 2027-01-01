@@ -149,4 +149,22 @@ describe("storage of the app", () => {
         await button(app, "Export").trigger("click");
         expect(app.get("dialog").text()).toContain("The config has no fields, groups or pages.");
     });
+
+    it("asks for a newer browser instead of failing at Import and Export", async () => {
+        put(config([bool("debug", { label: { en: "Debug" } })]));
+        const alert = vi.fn();
+        vi.stubGlobal("alert", alert);
+        const schema = writeSchema(config([]));
+        const { rawJSON } = JSON;
+        delete (JSON as { rawJSON?: unknown }).rawJSON;
+        try {
+            start();
+            await button(app, "Export").trigger("click");
+            await pick(schema);
+        } finally {
+            JSON.rawJSON = rawJSON;
+        }
+        const message = "Import and Export need a newer browser: Chrome or Edge 114, Firefox 135, or later.";
+        expect(alert.mock.calls).toEqual([[message], [message]]);
+    });
 });

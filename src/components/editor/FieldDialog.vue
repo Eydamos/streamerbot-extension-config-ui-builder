@@ -10,6 +10,8 @@ import ModalDialog from "../ModalDialog.vue";
 import { KIND_NAMES, toDraft, toField } from "./draft";
 import FormField from "./FormField.vue";
 import TextRows from "./TextRows.vue";
+import { errorsOf } from "./errorsOf";
+import { typeMemory } from "./typeMemory";
 import BoolProperties from "./properties/BoolProperties.vue";
 import ChoiceProperties from "./properties/ChoiceProperties.vue";
 import DurationProperties from "./properties/DurationProperties.vue";
@@ -49,11 +51,11 @@ const pageOrField = ref(!original && fields && page);
 
 const form = useTemplateRef("form");
 
-const errors = (property: string) =>
-    problems.value.filter((problem) => problem.property === property).map((problem) => problem.message);
+const errors = errorsOf(problems);
+const memory = typeMemory(draft.value);
 
-// What was typed goes along where it fits. The saved type of a field, or a type that shares no values with the
-// current one, starts from the saved field again.
+// What was typed goes along where it fits. A type that shares no values with the current one starts from the saved
+// field, and the way back to a type shows what it had.
 function switchType(event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     if (value === "group") {
@@ -64,11 +66,12 @@ function switchType(event: Event) {
     const before = draft.value.kind;
     if (!before) {
         draft.value.kind = kind;
+        memory.start(draft.value);
         return;
     }
     draft.value.bad = {};
     const typed = toField(draft.value, original);
-    const fromTyped = !original || (kind !== original.kind && sharesValues(typed.kind, kind));
+    const fromTyped = !original || sharesValues(typed.kind, kind);
     const changed = changeType(fromTyped ? typed : original, kind);
     const next = toDraft(changed.field, cultures);
     // The rows are kept as they are, also unfinished ones.
@@ -78,8 +81,9 @@ function switchType(event: Event) {
         next.options = draft.value.options.map((option) => ({ ...option, isDefault: single && option.isDefault }));
     }
     const { key, label, help, optional } = draft.value;
-    notes.value = [...new Set([...changed.notes, ...changeType(typed, kind).notes])];
-    draft.value = { ...next, key, label, help, optional };
+    const shown = memory.switch(draft.value, next);
+    notes.value = shown.restored ? [] : [...new Set([...changed.notes, ...changeType(typed, kind).notes])];
+    draft.value = { ...shown.draft, key, label, help, optional };
     problems.value = [];
 }
 

@@ -139,7 +139,19 @@ function startNew() {
     }
 }
 
+// Both keep the exact digits of numbers with JSON functions that older browsers do not have.
+function browserCanExchange() {
+    const can = "rawJSON" in JSON;
+    if (!can) {
+        window.alert("Import and Export need a newer browser: Chrome or Edge 114, Firefox 135, or later.");
+    }
+    return can;
+}
+
 function importSchema(text: string) {
+    if (!browserCanExchange()) {
+        return;
+    }
     const result = readSchema(text);
     if ("error" in result) {
         window.alert(`This file cannot be imported. ${result.error}`);
@@ -153,6 +165,9 @@ function importSchema(text: string) {
 }
 
 function exportSchema() {
+    if (!browserCanExchange()) {
+        return;
+    }
     // The code dialog lists the problems.
     if (validateConfig(config).length) {
         open.value = { name: "code" };
