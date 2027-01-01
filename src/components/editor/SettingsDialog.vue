@@ -4,7 +4,6 @@ import { fromRows, toRows, usedCultures } from "../../model/localized";
 import type { Config } from "../../model/types";
 import { validateSettings } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
-import ImportButton from "../ImportButton.vue";
 import ModalDialog from "../ModalDialog.vue";
 import { errorsOf } from "./errorsOf";
 import FormField from "./FormField.vue";
@@ -14,7 +13,7 @@ type Settings = Pick<Config, "author" | "name" | "title" | "version" | "requireL
 
 // firstRun: the config has no author and name yet, so the dialog cannot be left.
 const props = defineProps<{ config: Config; firstRun?: boolean }>();
-const emit = defineEmits<{ save: [settings: Settings]; close: []; import: [text: string] }>();
+const emit = defineEmits<{ save: [settings: Settings]; close: []; import: [] }>();
 
 const values = ref({
     author: props.config.author,
@@ -110,7 +109,7 @@ function save() {
             <footer>
                 <button type="submit" class="primary">Save</button>
                 <button v-if="!firstRun" type="button" @click="emit('close')">Cancel</button>
-                <ImportButton v-if="firstRun" @file="emit('import', $event)" />
+                <button v-if="firstRun" type="button" @click="emit('import')">Import</button>
             </footer>
         </form>
     </ModalDialog>

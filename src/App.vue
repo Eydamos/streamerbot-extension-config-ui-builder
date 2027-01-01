@@ -5,7 +5,7 @@ import FieldDialog from "./components/editor/FieldDialog.vue";
 import GroupDialog from "./components/editor/GroupDialog.vue";
 import PageDialog from "./components/editor/PageDialog.vue";
 import SettingsDialog from "./components/editor/SettingsDialog.vue";
-import ImportButton from "./components/ImportButton.vue";
+import ImportDialog from "./components/ImportDialog.vue";
 import ConfigPreview from "./components/preview/ConfigPreview.vue";
 import { allowedKinds, findNode, moveNode, newConfig, parentOf, removeNode, saveNode, shiftNode } from "./model/edit";
 import { LIBRARY_VERSION } from "./model/library";
@@ -19,6 +19,7 @@ import { validateConfig } from "./validation/validateConfig";
 
 type OpenDialog =
     | { name: "code" }
+    | { name: "import"; firstRun?: boolean; error?: string }
     | { name: "settings"; firstRun?: boolean }
     | { name: "field"; field?: Field; parentId?: string }
     | { name: "group"; group?: Group; parentId?: string }
@@ -148,13 +149,19 @@ function browserCanExchange() {
     return can;
 }
 
+function closeImport() {
+    const { firstRun } = open.value as { firstRun?: boolean };
+    open.value = firstRun ? { name: "settings", firstRun } : undefined;
+}
+
 function importSchema(text: string) {
     if (!browserCanExchange()) {
         return;
     }
+    const dialog = open.value as { error?: string };
     const result = readSchema(text);
+    dialog.error = "error" in result ? `This cannot be imported. ${result.error}` : undefined;
     if ("error" in result) {
-        window.alert(`This file cannot be imported. ${result.error}`);
         return;
     }
     const hasContent = config.children.length || config.title || config.languages?.length;
@@ -197,7 +204,7 @@ onMounted(() => {
         <h1>Config UI Builder (library {{ LIBRARY_VERSION }})</h1>
         <div class="actions">
             <button type="button" @click="startNew">New</button>
-            <ImportButton @file="importSchema" />
+            <button type="button" @click="open = { name: 'import' }">Import</button>
             <button type="button" @click="exportSchema">Export</button>
             <button type="button" @click="open = { name: 'settings' }">Settings</button>
             <button type="button" @click="open = { name: 'code' }">Show code</button>
@@ -233,10 +240,11 @@ onMounted(() => {
         v-else-if="open?.name === 'settings'"
         :config="config"
         :first-run="open.firstRun"
-        @import="importSchema"
+        @import="open = { name: 'import', firstRun: true }"
         @save="applySettings"
         @close="open = undefined"
     />
+    <ImportDialog v-else-if="open?.name === 'import'" :error="open.error" @text="importSchema" @close="closeImport" />
     <FieldDialog
         v-else-if="open?.name === 'field'"
         :config="config"
