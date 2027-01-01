@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { normalizeCulture } from "../../../model/culture";
 import type { DurationField, RangeField } from "../../../model/types";
 import { toDraft } from "../../editor/draft";
 import { useCulture } from "../context";
@@ -14,7 +15,7 @@ const date = computed(() => {
         return "";
     }
     const day = new Date(`${field.default.slice(0, 10)}T00:00:00Z`);
-    return new Intl.DateTimeFormat(culture.value, { timeZone: "UTC" }).format(day);
+    return new Intl.DateTimeFormat(normalizeCulture(culture.value) ?? "en", { timeZone: "UTC" }).format(day);
 });
 
 const boxes = computed(() => {

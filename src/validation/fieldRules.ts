@@ -116,7 +116,7 @@ function checkNumber(field: NumberField, report: Report) {
     }
 }
 
-function isDate(value: string): boolean {
+export function isDate(value: string): boolean {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     if (!match) {
         return false;
@@ -128,7 +128,7 @@ function isDate(value: string): boolean {
     return year >= 1 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
 const FORMATS: Record<RangeField["kind"], [what: string, valid: (value: string) => boolean]> = {
     time: ["a time from 00:00 to 23:59", isTime],

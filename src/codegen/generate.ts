@@ -64,15 +64,19 @@ function usesSystem(node: ConfigNode): boolean {
     }
 }
 
-// 'en' first without a language, then the other languages in alphabetical order.
+/** The texts by normalized language code: 'en' first, then the others in alphabetical order. */
+export function sortedTexts(text: LocalizedText): [culture: string, value: string][] {
+    return Object.entries(text)
+        .map(([culture, value]): [string, string] => [normalizeCulture(culture)!, value])
+        .sort(([a], [b]) => (a === "en" ? -1 : b === "en" ? 1 : a < b ? -1 : 1));
+}
+
+// 'en' is written without a language.
 function textCalls(method: string, text: LocalizedText | undefined): string[] {
-    return Object.entries(text ?? {})
-        .map(([culture, value]) => [normalizeCulture(culture)!, value] as const)
-        .sort(([a], [b]) => (a === "en" ? -1 : b === "en" ? 1 : a < b ? -1 : 1))
-        .map(([culture, value]) => {
-            const language = culture === "en" ? "" : `${stringLiteral(culture)}, `;
-            return `.${method}(${language}${stringLiteral(value)})`;
-        });
+    return sortedTexts(text ?? {}).map(([culture, value]) => {
+        const language = culture === "en" ? "" : `${stringLiteral(culture)}, `;
+        return `.${method}(${language}${stringLiteral(value)})`;
+    });
 }
 
 // A call with a lambda. The closing parenthesis follows the last call inside it.

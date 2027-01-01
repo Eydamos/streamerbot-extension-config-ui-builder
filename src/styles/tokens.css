@@ -352,3 +352,13 @@ dialog:has(> .choices) {
     width: 2.25rem;
     height: 2.25rem;
 }
+
+.not-saved {
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+    color: var(--color-error);
+}
+
+.not-saved:empty {
+    display: none;
+}
