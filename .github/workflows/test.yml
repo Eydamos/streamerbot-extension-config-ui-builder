@@ -1,0 +1,27 @@
+name: Test
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        # The system of the release job, which runs the tests again.
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - run: npm ci
+
+            - run: npm run build
+
+            # Only with --coverage does a total below 90% fail the run.
+            - run: npm test -- --coverage

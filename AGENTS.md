@@ -73,8 +73,8 @@ commit. The hooks only pick up code changes, so Markdown changes are missing fro
 ## Testing & Verification
 
 - Follow TDD for new logic and component behavior: write a failing Vitest test first, then make it pass.
-- Maintain at least 90% total line and branch coverage (the Vitest config fails the test run below 90%). Cover edge
-  cases and error branches, and verify with `npm test -- --coverage` when adding branches.
+- Maintain at least 90% total line and branch coverage (`npm test -- --coverage` and CI fail below 90%, `npm test` alone
+  does not check it). Cover edge cases and error branches, and verify with this command when adding branches.
 - Fix all compiler and analyzer warnings before finishing.
 - If you change documented behavior, update `README.md` in the same change.
 - After you edit code, run `get_file_problems`, `scripts/format.sh`, `npm run build`, and the affected tests
