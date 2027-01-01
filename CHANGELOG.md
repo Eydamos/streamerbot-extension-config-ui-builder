@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/compare/v1.0.0...v1.0.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* keep input and report unsupported values ([#13](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/13)) ([45b62ec](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/45b62ec7f9366432d6879b807c47f773505185b0))
+
 ## 1.0.0 (2027-01-01)
 
 
