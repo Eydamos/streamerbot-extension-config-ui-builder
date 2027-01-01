@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App.vue";
-import { choose, button, input } from "./components/form";
+import { choose, button, errors, input } from "./components/form";
 
 const mountApp = () => mount(App, { attachTo: document.body });
 
@@ -66,6 +66,48 @@ describe("App", () => {
         expect(app.find("dialog").exists()).toBe(false);
         await button(app, "Show code").trigger("click");
         expect(app.get('[role="status"]').text()).toBe("");
+    });
+
+    async function migrate(app: VueWrapper, key: string) {
+        await button(app, "Migrate config into page").trigger("click");
+        await input(app, "Key").setValue(key);
+        await input(app, "Title").setValue("General");
+        await app.get("form").trigger("submit");
+        await flushPromises();
+    }
+
+    it("migrates the config into a new page", async () => {
+        const app = await readyApp();
+        await addText(app, "a", "A");
+        await migrate(app, "general");
+        expect(app.get(".page-title").text()).toBe("General");
+        expect(app.findAll(".field-label")).toHaveLength(1);
+        expect(app.find('[aria-label="Migrate config into page"]').exists()).toBe(false);
+        expect(document.activeElement).toBe(app.get(".nav-item.selected .nav-button").element);
+    });
+
+    it("keeps everything where it is when the key of the new page is taken", async () => {
+        const app = await readyApp();
+        await addText(app, "a", "A");
+        await migrate(app, "a");
+        expect(errors(app, "Key")).toContain("used more than once");
+        expect(app.find(".page-title").exists()).toBe(false);
+
+        await button(app, "Cancel").trigger("click");
+        expect(app.findAll(".field-label")).toHaveLength(1);
+    });
+
+    it("keeps an open group open when it migrates", async () => {
+        const app = await readyApp();
+        await button(app, "Add field").trigger("click");
+        await choose(app, "Group");
+        await input(app, "Key").setValue("g");
+        await input(app, "Title").setValue("G");
+        await app.get("form").trigger("submit");
+        expect(app.find(".group-body").exists()).toBe(true);
+
+        await migrate(app, "general");
+        expect(app.find(".group-body").exists()).toBe(true);
     });
 
     it("edits, moves and deletes fields", async () => {

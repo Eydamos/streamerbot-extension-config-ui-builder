@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from "vue";
+import { nextTick, onMounted, reactive, ref, watch } from "vue";
 import CodeDialog from "./components/code/CodeDialog.vue";
 import FieldDialog from "./components/editor/FieldDialog.vue";
 import GroupDialog from "./components/editor/GroupDialog.vue";
@@ -12,6 +12,7 @@ import {
     allowedKinds,
     findNode,
     insertNode,
+    migrateIntoPage,
     moveNode,
     newConfig,
     parentOf,
@@ -34,7 +35,7 @@ type OpenDialog =
     | { name: "settings"; firstRun?: boolean }
     | { name: "field"; field?: Field; parentId?: string }
     | { name: "group"; group?: Group; parentId?: string }
-    | { name: "page"; page?: Page; parentId?: string };
+    | { name: "page"; page?: Page; parentId?: string; migrate?: boolean };
 
 const stored = loadConfig();
 const config = reactive<Config>(stored.config ?? newConfig());
@@ -93,14 +94,23 @@ function storeGroup(group: Group) {
     open.value = undefined;
 }
 
-function storePage(saved: Page) {
-    const { parentId } = open.value as { parentId?: string };
+async function storePage(saved: Page) {
+    const { parentId, migrate } = open.value as { parentId?: string; migrate?: boolean };
     const isNew = !findNode(config, saved.id);
-    saveNode(config, saved, parentId);
+    if (migrate) {
+        migrateIntoPage(config, saved);
+    } else {
+        saveNode(config, saved, parentId);
+    }
     if (isNew) {
         page.value = saved.id;
     }
     open.value = undefined;
+    // The button that opened the dialog is gone.
+    if (migrate) {
+        await nextTick();
+        document.querySelector<HTMLElement>(".nav-item.selected .nav-button")?.focus();
+    }
 }
 
 function remove(id: string) {
@@ -231,6 +241,7 @@ onMounted(() => {
             :opened="opened"
             @add="add"
             @add-page="open = { name: 'page', parentId: $event }"
+            @migrate="open = { name: 'page', migrate: true }"
             @edit="edit"
             @remove="remove"
             @duplicate="(id) => duplicateNode(config, id)"

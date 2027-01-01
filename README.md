@@ -26,6 +26,11 @@ To check that a download comes from this repository, use the [GitHub CLI](https:
 gh attestation verify <file>.7z --repo Eydamos/streamerbot-extension-config-ui-builder
 ```
 
+## Move a config into a page
+
+A config without pages that has fields or groups shows **Migrate config into page** at the top right of the preview. It
+opens **Add page**. **Save** creates the page and moves all fields and groups into it, in the same order.
+
 ## Copy elements
 
 **Duplicate** on a field, a group or a page puts a copy with new keys behind it, for example `sound_2` with the label
