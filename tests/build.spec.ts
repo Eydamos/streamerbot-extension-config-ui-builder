@@ -9,6 +9,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const HINT = "The page could not load. Extract the whole archive, then open index.html again.";
 
+// Prettier does not split literals, so a line that starts with one can be longer.
+const LONG_LITERAL = /^\s*(return )?(["'`]|\/(?![/*]))/;
+
 describe("build for file://", () => {
     const outDir = mkdtempSync(join(tmpdir(), "builder-dist-"));
     const read = (file: string) => readFileSync(join(outDir, file), "utf8");
@@ -40,7 +43,7 @@ describe("build for file://", () => {
             expect(
                 read(file)
                     .split("\n")
-                    .filter((line) => line.length > 120),
+                    .filter((line) => line.length > 120 && !LONG_LITERAL.test(line)),
                 file,
             ).toEqual([]);
         }
@@ -49,6 +52,14 @@ describe("build for file://", () => {
     it("ships the Vue production build unchanged", () => {
         const source = new URL("../node_modules/vue/dist/vue.runtime.global.prod.js", import.meta.url);
         expect(read("js/vendor/vue.runtime.global.prod.js")).toBe(readFileSync(source, "utf8"));
+    });
+
+    it("ships the icons as files, not inside the script", () => {
+        for (const name of ["dismiss_20_regular", "clipboard_20_regular"]) {
+            expect(read(`assets/icons/${name}.svg`)).toContain('fill="#ffffff"');
+        }
+        expect(read("assets/icons/LICENSE.txt")).toContain("MIT License");
+        expect(read("js/app.js")).not.toContain("<svg");
     });
 
     it("replaces the load hint with the app", async () => {
@@ -60,7 +71,9 @@ describe("build for file://", () => {
         expect(app()).toBe(HINT);
         window.eval(read("js/vendor/vue.runtime.global.prod.js"));
         window.eval(read("js/app.js"));
-        expect(app()).toBe("Config UI Builder (library 0.5.0)");
+        const find = (selector: string) => window.document.querySelector(selector)?.textContent?.trim();
+        expect(find("#app h1")).toBe("Config UI Builder (library 0.5.0)");
+        expect(find("#app button")).toBe("Show code");
         await window.happyDOM.close();
     });
 });

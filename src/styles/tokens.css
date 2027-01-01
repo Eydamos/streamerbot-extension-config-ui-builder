@@ -2,10 +2,119 @@
     color-scheme: dark;
     --color-bg: #202020;
     --color-text: #ffffff;
+    --color-surface: #2b2b2b;
+    --color-border: #454545;
+    --color-hover: #383838;
+    --color-success: #6ccb5f;
 }
 
 body {
+    margin: 0;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: "Segoe UI", sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.app-header {
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+h1,
+h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+button {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--color-hover);
+}
+
+.icon-button {
+    display: inline-flex;
+    padding: 0.35rem;
+}
+
+.icon-button img {
+    display: block;
+}
+
+dialog {
+    width: min(60rem, 90vw);
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+dialog header {
+    margin-bottom: 0.75rem;
+}
+
+dialog header .icon-button {
+    border-color: transparent;
+}
+
+.code-block {
+    position: relative;
+}
+
+.code-block .icon-button {
+    position: absolute;
+    top: 0.5rem;
+    right: 1.5rem;
+}
+
+pre {
+    max-height: 60vh;
+    margin: 0;
+    padding: 1rem 4rem 1rem 1rem;
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+}
+
+[role="status"] {
+    margin: 0.5rem 0 0;
+}
+
+/* The empty live region stays in the page for screen readers, but takes no space. */
+[role="status"]:empty {
+    margin: 0;
+}
+
+.copied {
+    color: var(--color-success);
+    /* Visible for 4 seconds, then fades for 1 second. */
+    animation: fade-out 1s 4s forwards;
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
 }
