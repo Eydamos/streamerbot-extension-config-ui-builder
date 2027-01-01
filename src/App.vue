@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import CodeDialog from "./components/code/CodeDialog.vue";
 import FieldDialog from "./components/editor/FieldDialog.vue";
 import GroupDialog from "./components/editor/GroupDialog.vue";
 import PageDialog from "./components/editor/PageDialog.vue";
 import SettingsDialog from "./components/editor/SettingsDialog.vue";
+import IconButton from "./components/IconButton.vue";
 import ImportDialog from "./components/ImportDialog.vue";
 import ConfigPreview from "./components/preview/ConfigPreview.vue";
 import { duplicateNode } from "./model/duplicate";
@@ -20,6 +21,7 @@ import {
     saveNode,
     shiftNode,
 } from "./model/edit";
+import { createHistory } from "./model/history";
 import { LIBRARY_VERSION } from "./model/library";
 import { removeCulture } from "./model/localized";
 import type { Config, Field, Group, Page } from "./model/types";
@@ -47,6 +49,9 @@ const open = ref<OpenDialog | undefined>(
 // What the preview shows: the chosen page, and the groups to open because they are new or linked to.
 const page = ref<string>();
 const opened = ref<Record<string, boolean>>({});
+
+const history = createHistory();
+const can = reactive({ undo: false, redo: false });
 
 function add(parentId?: string) {
     const { fields, group } = allowedKinds(config, parentId);
@@ -143,13 +148,14 @@ function applySettings(settings: Partial<Config>) {
     open.value = undefined;
 }
 
-function replaceConfig(next: Config) {
-    // Object.assign alone keeps what only the old config has, such as a title.
-    delete config.title;
-    delete config.version;
-    delete config.requireLibrary;
-    delete config.languages;
+// Object.assign alone keeps what only the old config has, such as a title, and the old order of the keys.
+function fill(next: Config) {
+    Object.keys(config).forEach((key) => Reflect.deleteProperty(config, key));
     Object.assign(config, next);
+}
+
+function replaceConfig(next: Config) {
+    fill(next);
     page.value = undefined;
     opened.value = {};
 }
@@ -204,13 +210,55 @@ function exportSchema() {
     }
 }
 
+function updateCan() {
+    can.undo = history.canUndo();
+    can.redo = history.canRedo();
+}
+
+// A config without author or name is not a state to go back to.
+function remember() {
+    if (config.author && config.name) {
+        history.record(JSON.stringify(config));
+        updateCan();
+    }
+}
+
+function travel(direction: "undo" | "redo") {
+    const state = history[direction]();
+    if (state) {
+        fill(JSON.parse(state));
+        updateCan();
+    }
+}
+
+function shortcut(event: KeyboardEvent) {
+    const key = event.key.toLowerCase();
+    if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        (key !== "z" && key !== "y") ||
+        // In a field that can be written, the browser undoes the typing.
+        (event.target as Element).matches("input:not([readonly]), textarea:not([readonly]), select") ||
+        document.querySelector("dialog[open]")
+    ) {
+        return;
+    }
+    event.preventDefault();
+    travel(key === "y" || event.shiftKey ? "redo" : "undo");
+}
+
+remember();
 watch(
     config,
     () => {
         notSaved.value = !storeConfig(config);
+        remember();
     },
     { deep: true },
 );
+
+onMounted(() => window.addEventListener("keydown", shortcut));
+onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
 
 // An alert, because a notice on the page would be behind the first dialog.
 onMounted(() => {
@@ -224,6 +272,8 @@ onMounted(() => {
     <header class="app-header">
         <h1>Config UI Builder (library {{ LIBRARY_VERSION }})</h1>
         <div class="actions">
+            <IconButton icon="arrow_undo" label="Undo" :disabled="!can.undo" @click="travel('undo')" />
+            <IconButton icon="arrow_redo" label="Redo" :disabled="!can.redo" @click="travel('redo')" />
             <button type="button" @click="startNew">New</button>
             <button type="button" @click="open = { name: 'import' }">Import</button>
             <button type="button" @click="exportSchema">Export</button>
@@ -256,6 +306,8 @@ onMounted(() => {
         <ul>
             <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copies the element under the mouse</li>
             <li><kbd>Ctrl</kbd>+<kbd>V</kbd> shows the copy, a click places it</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the last change</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes it</li>
             <li><kbd>Esc</kbd> cancels</li>
         </ul>
     </footer>

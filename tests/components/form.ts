@@ -49,3 +49,12 @@ export function isRequired(wrapper: VueWrapper, label: string): boolean {
     const marked = id ? wrapper.find(`label[for="${id}"] .required`).exists() : false;
     return marked && input(wrapper, label).attributes("aria-required") === "true";
 }
+
+/** Adds a text field through its dialog. */
+export async function addText(app: VueWrapper, key: string, label: string) {
+    await button(app, "Add field").trigger("click");
+    await choose(app, "Text");
+    await input(app, "Key").setValue(key);
+    await input(app, "Label").setValue(label);
+    await app.get("form").trigger("submit");
+}
