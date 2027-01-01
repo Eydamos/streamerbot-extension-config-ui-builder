@@ -29,8 +29,8 @@ gh attestation verify <file>.7z --repo Eydamos/streamerbot-extension-config-ui-b
 ## Save, export and import
 
 The browser keeps your config. **Export** saves a config without problems as a `.json` file. The file has the same
-content as the global variable `<name>_schema` that the library writes. **Import** reads such a file, also the content
-of that variable.
+content as the global variable `<name>_schema` that the library writes. **Import** takes such a file, or the pasted
+content of that variable.
 
 ## Versioning and releases
 

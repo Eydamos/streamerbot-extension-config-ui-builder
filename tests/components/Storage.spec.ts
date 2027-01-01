@@ -4,7 +4,7 @@ import App from "../../src/App.vue";
 import { writeSchema } from "../../src/storage/writeSchema";
 import { stubStorage } from "../storage/stubStorage";
 import { bool, config, range } from "../validation/builders";
-import { button, input } from "./form";
+import { button, errors, input } from "./form";
 
 const KEY = "config-ui-builder";
 const stored = () => JSON.parse(localStorage.getItem(KEY)!).config;
@@ -22,11 +22,25 @@ describe("storage of the app", () => {
         vi.unstubAllGlobals();
     });
 
+    async function openImport() {
+        if (!app.find('input[type="file"]').exists()) {
+            await button(app, "Import").trigger("click");
+        }
+    }
+
+    async function paste(text: string) {
+        await openImport();
+        await input(app, "Schema").setValue(text);
+        await app.get("dialog form").trigger("submit");
+        await flushPromises();
+    }
+
     async function pick(text: string) {
+        await openImport();
         const file = app.get<HTMLInputElement>('input[type="file"]');
         Object.defineProperty(file.element, "files", { value: [new File([text], "a.json")], configurable: true });
         await file.trigger("change");
-        await vi.waitFor(() => expect(file.element.value).toBe(""));
+        await app.get("dialog form").trigger("submit");
         await flushPromises();
     }
 
@@ -98,17 +112,37 @@ describe("storage of the app", () => {
         vi.stubGlobal("alert", alert);
         start();
         await pick("{");
-        expect(alert).toHaveBeenCalledWith("This file cannot be imported. The file is not JSON.");
+        expect(errors(app, "File")).toBe("This cannot be imported. The file is not JSON.");
+        expect(alert).not.toHaveBeenCalled();
         expect(stored().children).toHaveLength(1);
     });
 
-    it("says when the chosen file cannot be read", async () => {
-        const alert = vi.fn();
-        vi.stubGlobal("alert", alert);
+    it("imports a pasted schema", async () => {
         start();
-        vi.spyOn(File.prototype, "text").mockRejectedValue(new Error("gone"));
-        await pick("{}");
-        expect(alert).toHaveBeenCalledWith("This file cannot be imported. It could not be read.");
+        await app.get("dialog footer button:not(.primary)").trigger("click");
+        await paste(`\n ${writeSchema(config([bool("debug", { label: { en: "Debug" } })]))}\n`);
+        expect(app.find("dialog").exists()).toBe(false);
+        expect(stored().children).toMatchObject([{ key: "debug" }]);
+    });
+
+    it("keeps the pasted text after an error", async () => {
+        put(config([bool("a")]));
+        start();
+        await paste("no json");
+        expect(errors(app, "Schema")).toBe("This cannot be imported. The file is not JSON.");
+        expect(input(app, "Schema").element.value).toBe("no json");
+    });
+
+    it("goes back to the settings of the first run on Cancel", async () => {
+        start();
+        await app.get("dialog footer button:not(.primary)").trigger("click");
+        await app
+            .get("dialog")
+            .findAll("button")
+            .find((b) => b.text() === "Cancel")!
+            .trigger("click");
+        await flushPromises();
+        expect(app.get("dialog h2").text()).toBe("Settings");
     });
 
     it("keeps an imported language when its last text goes", async () => {
