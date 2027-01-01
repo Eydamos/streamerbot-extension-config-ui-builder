@@ -8,7 +8,23 @@ A web page to build the config window of the
 [Streamer.bot Config UI](https://github.com/Eydamos/streamerbot-extension-config-ui) library by clicking. You add fields
 to a preview and copy the generated C# code into your Streamer.bot action.
 
-> **Status:** Early development. Not usable yet.
+![The page with a config in the preview](docs/screenshot.png)
+
+## Download
+
+1. Download the `.7z` file of the
+   [latest release](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/releases/latest).
+2. Extract it, for example with [7-Zip](https://www.7-zip.org).
+3. Open `config-ui-builder/index.html` with a double click. Nothing has to be installed.
+
+The generated code is for version `v0.5.0` of the library. **Export** and **Import** need a current browser (Chrome or
+Edge 114, Firefox 135).
+
+To check that a download comes from this repository, use the [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify <file>.7z --repo Eydamos/streamerbot-extension-config-ui-builder
+```
 
 ## Save, export and import
 
@@ -23,11 +39,12 @@ This project uses [Semantic Versioning](https://semver.org).
 Releases are automated with [release-please](https://github.com/googleapis/release-please). It derives the next version
 and `CHANGELOG.md` from the [Conventional Commits](CONTRIBUTING.md#commit-messages) on `master` and keeps a release pull
 request up to date. Merging that pull request creates the `vMAJOR.MINOR.PATCH` tag and a GitHub release. The release
-pull request is created with the token of a GitHub App (secrets `APP_ID` and `APP_PRIVATE_KEY`), so that its checks run
+workflow then builds the page, attaches the `.7z` file with its checksum and publishes the release. The release pull
+request is created with the token of a GitHub App (secrets `APP_ID` and `APP_PRIVATE_KEY`), so that its checks run
 without a manual approval.
 
-The first release is `0.1.0`. While the app is not stable, the version stays below `1.0.0`: a `feat` raises the minor
-version, a `fix` the patch version. `1.0.0` is released on purpose with a `Release-As: 1.0.0` footer in a commit.
+The first release is `1.0.0`. From then on a `feat` raises the minor version, a `fix` or `perf` the patch version, and a
+breaking change the major version.
 
 ## Contributing
 

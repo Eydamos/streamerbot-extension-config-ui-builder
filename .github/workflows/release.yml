@@ -10,9 +10,12 @@ permissions:
 
 jobs:
     # Keeps a release pull request up to date (version bump + CHANGELOG.md, derived from the Conventional Commits).
-    # Merging that pull request creates the vMAJOR.MINOR.PATCH tag and a GitHub release.
+    # Merging that pull request creates the vMAJOR.MINOR.PATCH tag and a draft GitHub release (see release-please-config.json).
     release-please:
         runs-on: ubuntu-latest
+        outputs:
+            release_created: ${{ steps.release.outputs.release_created }}
+            tag_name: ${{ steps.release.outputs.tag_name }}
         steps:
             # Pull requests created with the default GITHUB_TOKEN do not start any workflows, so the release pull
             # request would never get its checks. A token of the release GitHub App avoids that.
@@ -23,7 +26,57 @@ jobs:
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
             - uses: googleapis/release-please-action@v4
+              id: release
               with:
                   token: ${{ steps.app-token.outputs.token }}
                   config-file: release-please-config.json
                   manifest-file: .release-please-manifest.json
+
+    # Tags created with the default GITHUB_TOKEN do not trigger other workflows, so the page is built and attached to the
+    # release in the same workflow. The release is a draft until the files are attached, because published (immutable)
+    # releases do not accept new files.
+    build:
+        needs: release-please
+        if: needs.release-please.outputs.release_created == 'true'
+        runs-on: windows-latest
+        permissions:
+            contents: write # upload release assets
+            id-token: write # sign the attestation (Sigstore)
+            attestations: write # store the attestation
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.release-please.outputs.tag_name }}
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - run: npm ci
+
+            - run: npm test
+
+            - run: npm run build
+
+            - name: Pack the page
+              shell: bash
+              env:
+                  TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+              run: scripts/package-release.sh "$TAG_NAME"
+
+            # Build provenance: proves which workflow run and commit built the archive (verify with
+            # `gh attestation verify`).
+            - name: Attest build provenance
+              uses: actions/attest-build-provenance@v2
+              with:
+                  subject-path: release/*.7z
+
+            - name: Attach the page to the release and publish it
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+              # --clobber, so that a second run of a failed job can replace a file.
+              run: |
+                  gh release upload "$TAG_NAME" release/* --clobber
+                  gh release edit "$TAG_NAME" --draft=false
