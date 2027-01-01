@@ -34,6 +34,14 @@ describe("names and structure", () => {
         [[group("g", [])], "GroupEmpty"],
     ])("checks the structure %#", (children, code) => expect(codes(config(children))).toEqual([code]));
 
+    it("says which page or group is empty, by its title or else its key", () => {
+        const empty = [page("efes", [], { title: { en: "Efes" } }), page("q", [], { title: {} })];
+        const messages = validateConfig(config(empty)).map((problem) => problem.message);
+        expect(messages).toContain("The page 'Efes' has no fields, groups or pages.");
+        expect(messages).toContain("The page 'q' has no fields, groups or pages.");
+        expect(validateConfig(config([group("g", [])]))[0]!.message).toBe("The group 'g' has no fields.");
+    });
+
     it("names the node and the property", () => {
         const [problem] = validateConfig(config([text("a"), bool("a", { id: "second" })]));
         expect(problem).toMatchObject({ nodeId: "second", property: "key" });

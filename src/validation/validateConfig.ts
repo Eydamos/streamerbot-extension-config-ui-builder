@@ -11,6 +11,9 @@ export interface Problem {
 
 const MAX_KEY_LENGTH = 64;
 const MAX_PAGE_DEPTH = 2;
+
+// The title is what the preview shows. The key stands in when there is none.
+const named = (node: { key: string; title: LocalizedText }) => `'${node.title.en?.trim() || node.key}'`;
 // The pattern of semver.org.
 const SEMVER =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-((0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+[0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*)?$/;
@@ -113,7 +116,7 @@ export function validateConfig(config: Config): Problem[] {
                 );
             }
             if (node.children.length === 0) {
-                report("PageEmpty", "The page has no fields, groups or pages.", undefined, node.id);
+                report("PageEmpty", `The page ${named(node)} has no fields, groups or pages.`, undefined, node.id);
             } else if (isMixed(node.children)) {
                 report(
                     "PageMixedContent",
@@ -130,7 +133,7 @@ export function validateConfig(config: Config): Problem[] {
                 checkKey(node.switch.key, "switch.key", node.id);
             }
             if (node.children.length === 0) {
-                report("GroupEmpty", "The group has no fields.", undefined, node.id);
+                report("GroupEmpty", `The group ${named(node)} has no fields.`, undefined, node.id);
             }
             node.children.forEach((child) => checkNode(child, depth + 1));
         } else {
@@ -167,10 +170,21 @@ export function validateConfig(config: Config): Problem[] {
     return problems;
 }
 
-// The field goes to the end, so that a duplicate key is reported on it and not on the other node.
-export function validateElement(field: Field, config: Config): Problem[] {
-    const others = config.children.filter((node) => node.id !== field.id);
-    return validateConfig({ ...config, children: [...others, field] }).filter((problem) => problem.nodeId === field.id);
+// These depend on the place in the tree. The dialog cannot change that, so the preview marks them.
+const STRUCTURE = new Set(["PageEmpty", "GroupEmpty", "PageMixedContent", "PageDepthExceeded", "SubtitleNotAllowed"]);
+
+// The element goes to the end, so that a duplicate key is reported on it and not on another node.
+export function validateElement(node: ConfigNode, config: Config): Problem[] {
+    const without = (nodes: ConfigNode[]): ConfigNode[] =>
+        nodes
+            .filter((other) => other.id !== node.id)
+            .map((other) =>
+                "children" in other ? ({ ...other, children: without(other.children) } as ConfigNode) : other,
+            );
+    const own: ConfigNode[] = "children" in node ? [...node.children, { ...node, children: [] }] : [node];
+    return validateConfig({ ...config, children: [...without(config.children), ...own] }).filter(
+        (problem) => problem.nodeId === node.id && !STRUCTURE.has(problem.code),
+    );
 }
 
 export function validateSettings(config: Config): Problem[] {
