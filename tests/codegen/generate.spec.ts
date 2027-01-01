@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stringLiteral } from "../../src/codegen/literal";
 import { generateAction, generateDefinition } from "../../src/codegen/generate";
-import { EXAMPLE_CONFIG } from "../../src/model/example";
+import { EXAMPLE_CONFIG } from "./exampleConfig";
 import { validateConfig } from "../../src/validation/validateConfig";
 import { bool, config, group, page, text } from "../validation/builders";
 

@@ -1,0 +1,169 @@
+/* Looks like the dark Wpf.Ui window of the library, not pixel for pixel. */
+.window {
+    display: flex;
+    flex-direction: column;
+    min-height: 30rem;
+    max-width: 48rem;
+    margin: 1.5rem auto;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+}
+
+.window-title {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+}
+
+.window-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.5rem 1rem 1rem;
+}
+
+.field {
+    position: relative;
+    border-radius: 4px;
+}
+
+.field.dragged {
+    opacity: 0.4;
+}
+
+/* Lies over the top edge of the field, so nothing moves when it appears. */
+.field-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.15rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-60%);
+}
+
+.field:hover .field-actions,
+.field:has(.field-actions :focus-visible) .field-actions {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Touch screens have no hover. */
+@media (hover: none) {
+    .field-actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Out of sight for the mouse, still there for screen readers. A keyboard user sees the focused one. */
+.field-actions .move:not(:focus-visible) {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.drag {
+    display: flex;
+    align-items: center;
+    padding: 0 0.25rem;
+    cursor: move;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.help {
+    margin: 0.35rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.input-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: start;
+}
+
+.input-row input,
+.input-row textarea {
+    flex: 1;
+    resize: none;
+}
+
+.clear {
+    display: flex;
+    padding: 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+}
+
+.bool {
+    display: flex;
+    gap: 0.75rem;
+    align-items: start;
+    justify-content: space-between;
+}
+
+.bool:not(.checkbox) input {
+    order: 1;
+}
+
+.bool.checkbox {
+    justify-content: start;
+}
+
+.toggle {
+    flex: none;
+    appearance: none;
+    width: 2.5rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 2px solid var(--color-muted);
+    border-radius: 1rem;
+    background: radial-gradient(circle at 0.55rem 50%, var(--color-muted) 0.35rem, transparent 0.4rem);
+}
+
+.toggle:checked {
+    border-color: var(--color-accent);
+    background: radial-gradient(circle at calc(100% - 0.55rem) 50%, #000000 0.35rem, transparent 0.4rem)
+        var(--color-accent);
+}
+
+.add {
+    justify-content: center;
+    align-self: stretch;
+}
+
+.add.big {
+    flex: 1;
+    align-items: center;
+    border-style: dashed;
+}
+
+.add.big img {
+    width: 3rem;
+    height: 3rem;
+}
+
+.window footer {
+    justify-content: flex-end;
+    padding: 0.75rem 1rem;
+}
+
+.window footer button {
+    min-width: 6rem;
+}

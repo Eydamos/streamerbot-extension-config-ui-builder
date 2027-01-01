@@ -1,7 +1,7 @@
-import { LIBRARY_VERSION } from "./library";
-import type { Config } from "./types";
+import { LIBRARY_VERSION } from "../../src/model/library";
+import type { Config } from "../../src/model/types";
 
-// Temporary: the editor of step 3 replaces this config.
+// Also the input of the compile test in step 8.
 export const EXAMPLE_CONFIG: Config = {
     author: "anna",
     name: "example",
