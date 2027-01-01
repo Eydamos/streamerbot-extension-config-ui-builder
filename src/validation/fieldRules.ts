@@ -7,7 +7,7 @@ import type {
     Option,
     RangeField,
 } from "../model/types";
-import { compareDecimal, isOnStep } from "./decimal";
+import { compareDecimal, isDecimalDifference, isOnStep, MAX_DECIMAL } from "./decimal";
 
 type Report = (code: string, message: string, property: string) => void;
 type CheckText = (text: LocalizedText | undefined, what: string, property: string) => void;
@@ -15,7 +15,6 @@ type CheckText = (text: LocalizedText | undefined, what: string, property: strin
 const MAX_INT = 2147483647;
 const MIN_LONG = -9223372036854775808n;
 const MAX_LONG = 9223372036854775807n;
-const MAX_DECIMAL = 2n ** 96n - 1n;
 const MAX_PLACES = 28;
 // TimeSpan.MaxValue in whole seconds.
 const MAX_SECONDS = 922337203685;
@@ -107,6 +106,8 @@ function checkNumber(field: NumberField, report: Report) {
     }
     if (compareDecimal(valid.step, "0") <= 0) {
         report("StepInvalid", "The step must be greater than 0.", "step");
+    } else if (valid.default !== undefined && !isDecimalDifference(valid.default, valid.min ?? "0")) {
+        report("DefaultOffStepGrid", "The default is too far from the minimum to check the step.", "default");
     } else if (valid.default !== undefined && !isOnStep(valid.default, valid.min, valid.step)) {
         report(
             "DefaultOffStepGrid",

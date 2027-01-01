@@ -15,6 +15,19 @@ describe("number fields", () => {
         expect(integer({ default: value })).toEqual(["ValueInvalid:default"]);
     });
 
+    // The library subtracts the minimum from the default in a C# decimal, which throws or rounds beyond its range.
+    it.each(["-70000000000000000000000000000", "0.5"])(
+        "rejects a default whose distance to the minimum %s is no decimal",
+        (min) => {
+            const field = { default: "70000000000000000000000000000", min, step: "0.5" };
+            expect(decimal(field)).toContain("DefaultOffStepGrid:default");
+        },
+    );
+
+    it("accepts a large default with a step, when the distance fits", () => {
+        expect(decimal({ default: "7000000000000000000000000000.0", min: "0.0", step: "1" })).toEqual([]);
+    });
+
     it("accepts the limits of long", () => {
         expect(integer({ min: "-9223372036854775808", max: "9223372036854775807" })).toEqual([]);
     });
