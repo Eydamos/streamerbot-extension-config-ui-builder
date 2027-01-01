@@ -1,5 +1,6 @@
 import { normalizeCulture } from "../model/culture";
 import type { Config, ConfigNode, Field, LocalizedText } from "../model/types";
+import { checkField } from "./fieldRules";
 
 export interface Problem {
     code: string;
@@ -10,7 +11,6 @@ export interface Problem {
 
 const MAX_KEY_LENGTH = 64;
 const MAX_PAGE_DEPTH = 2;
-const MAX_INT = 2147483647;
 // The pattern of semver.org.
 const SEMVER =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-((0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+[0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*)?$/;
@@ -91,21 +91,6 @@ export function validateConfig(config: Config): Problem[] {
         }
     }
 
-    function checkField(field: Field) {
-        checkText(field.label, "label", "label", field.id);
-        checkText(field.help, "help text", "help", field.id);
-        if (field.kind !== "text") {
-            return;
-        }
-        if (field.default && !field.default.trim()) {
-            report("TextDefaultEmpty", "The default text must not be empty or only spaces.", "default", field.id);
-        }
-        const lines = field.multiline;
-        if (lines !== undefined && !(Number.isInteger(lines) && lines >= 1 && lines <= MAX_INT)) {
-            report("MultilineInvalid", `Lines must be a whole number from 1 to ${MAX_INT}.`, "multiline", field.id);
-        }
-    }
-
     function checkNode(node: ConfigNode, depth: number) {
         checkKey(node.key, "key", node.id);
         if (node.kind === "page") {
@@ -149,7 +134,11 @@ export function validateConfig(config: Config): Problem[] {
             }
             node.children.forEach((child) => checkNode(child, depth + 1));
         } else {
-            checkField(node);
+            checkField(
+                node,
+                (code, message, property) => report(code, message, property, node.id),
+                (text, what, property) => checkText(text, what, property, node.id),
+            );
         }
     }
 
