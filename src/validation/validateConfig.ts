@@ -9,7 +9,7 @@ export interface Problem {
     message: string;
 }
 
-const MAX_KEY_LENGTH = 64;
+export const MAX_KEY_LENGTH = 64;
 const MAX_PAGE_DEPTH = 2;
 
 // The title is what the preview shows. The key stands in when there is none.

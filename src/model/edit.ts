@@ -65,8 +65,14 @@ export function allowedKinds(config: Config, parentId?: string) {
 /** index counts the other nodes of the target, without the moved one. */
 export function canMove(config: Config, id: string, parentId: string | undefined, index: number): boolean {
     const node = findNode(config, id);
+    return !!node && canPlace(config, node, parentId, index);
+}
+
+/** Like canMove, also for a node that is not in the config yet. */
+export function canPlace(config: Config, node: ConfigNode, parentId: string | undefined, index: number): boolean {
+    const { id } = node;
     const parents = parentId === undefined ? [] : path(config.children, parentId);
-    if (!node || !parents || parents.some((parent) => parent.id === id)) {
+    if (!parents || parents.some((parent) => parent.id === id)) {
         return false;
     }
     const parent = parents.at(-1);
@@ -94,6 +100,14 @@ export function moveNode(config: Config, id: string, parentId: string | undefine
     const node = findNode(config, id)!;
     const target = childrenOf(config, parentId);
     removeNode(config, id);
+    insertInto(target, node, parentId, index);
+}
+
+export function insertNode(config: Config, node: ConfigNode, parentId: string | undefined, index: number): void {
+    insertInto(childrenOf(config, parentId), node, parentId, index);
+}
+
+function insertInto(target: ConfigNode[], node: ConfigNode, parentId: string | undefined, index: number) {
     target.splice(index, 0, node);
     // Only a page inside another page can have a subtitle.
     if (node.kind === "page" && parentId === undefined) {
