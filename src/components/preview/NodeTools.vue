@@ -3,15 +3,16 @@ import { computed } from "vue";
 import { childrenOf, parentOf } from "../../model/edit";
 import type { ConfigNode } from "../../model/types";
 import IconButton from "../IconButton.vue";
-import { usePreview } from "./context";
+import { usePreview, useText } from "./context";
 import { nodeName } from "./nodeName";
 
 const props = defineProps<{ node: ConfigNode }>();
 const preview = usePreview();
+const text = useText();
 
 const siblings = computed(() => childrenOf(preview.config(), parentOf(preview.config(), props.node.id)?.id));
 const index = computed(() => siblings.value.findIndex((node) => node.id === props.node.id));
-const name = computed(() => nodeName(props.node));
+const name = computed(() => nodeName(props.node, text));
 </script>
 
 <template>

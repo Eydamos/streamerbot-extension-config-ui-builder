@@ -5,6 +5,7 @@ import ChoicePreview from "./fields/ChoicePreview.vue";
 import NumberPreview from "./fields/NumberPreview.vue";
 import TextPreview from "./fields/TextPreview.vue";
 import TimePreview from "./fields/TimePreview.vue";
+import { useText } from "./context";
 
 const props = defineProps<{ field: Field }>();
 
@@ -21,6 +22,7 @@ const CONTROLS: Record<Exclude<FieldKind, "bool">, Component> = {
 };
 
 const id = useId();
+const text = useText();
 // The window offers to clear an optional field that has a value.
 const clearable = computed(() => {
     const { field } = props;
@@ -35,7 +37,7 @@ const clearable = computed(() => {
 <template>
     <div v-if="field.kind !== 'bool'">
         <label class="field-label" :for="id">
-            {{ field.label.en }} <span v-if="!field.optional" class="required">*</span>
+            {{ text(field.label) }} <span v-if="!field.optional" class="required">*</span>
         </label>
         <div class="input-row">
             <component :is="CONTROLS[field.kind]" :id="id" :field="field" />
@@ -43,7 +45,7 @@ const clearable = computed(() => {
                 <img :src="`./assets/icons/dismiss_20_regular.svg`" alt="" />
             </span>
         </div>
-        <p v-if="field.help" class="help">{{ field.help.en }}</p>
+        <p v-if="field.help" class="help">{{ text(field.help) }}</p>
     </div>
     <div v-else class="bool" :class="{ checkbox: field.asCheckbox }">
         <input
@@ -55,8 +57,8 @@ const clearable = computed(() => {
             disabled
         />
         <div>
-            <label class="field-label" :for="id">{{ field.label.en }}</label>
-            <p v-if="field.help" class="help">{{ field.help.en }}</p>
+            <label class="field-label" :for="id">{{ text(field.label) }}</label>
+            <p v-if="field.help" class="help">{{ text(field.help) }}</p>
         </div>
     </div>
 </template>

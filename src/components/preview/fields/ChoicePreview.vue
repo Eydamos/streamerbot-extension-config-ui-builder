@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ChoiceField, MultiChoiceField } from "../../../model/types";
+import { useText } from "../context";
 
 const props = defineProps<{ field: ChoiceField | MultiChoiceField; id: string }>();
 
 const SEARCH_FROM = 8;
+const text = useText();
 
 const shown = computed(() => {
     const { field } = props;
     if (field.kind === "multiChoice") {
         return field.default.length ? `${field.default.length} selected` : "";
     }
-    return field.options.find((option) => option.value === field.default)?.label.en ?? "";
+    const chosen = field.options.find((option) => option.value === field.default)?.label;
+    return text(chosen);
 });
 </script>
 
@@ -27,7 +30,7 @@ const shown = computed(() => {
         />
         <label v-for="option in field.options" :key="option.value">
             <input type="checkbox" :checked="field.default.includes(option.value)" disabled />
-            {{ option.label.en }}
+            {{ text(option.label) }}
         </label>
     </div>
     <span v-else class="dropdown">

@@ -2,17 +2,19 @@
 import { computed } from "vue";
 import type { DurationField, RangeField } from "../../../model/types";
 import { toDraft } from "../../editor/draft";
+import { useCulture } from "../context";
 
 const props = defineProps<{ field: RangeField | DurationField; id: string }>();
 
-// The window shows dates in the format of its language, which is English here.
+// The window shows dates in the format of its language.
+const culture = useCulture();
 const date = computed(() => {
     const { field } = props;
     if ((field.kind !== "date" && field.kind !== "dateTime") || !field.default) {
         return "";
     }
-    const [year, month, day] = field.default.slice(0, 10).split("-").map(Number);
-    return `${month}/${day}/${year}`;
+    const day = new Date(`${field.default.slice(0, 10)}T00:00:00Z`);
+    return new Intl.DateTimeFormat(culture.value, { timeZone: "UTC" }).format(day);
 });
 
 const boxes = computed(() => {

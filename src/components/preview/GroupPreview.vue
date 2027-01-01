@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Group } from "../../model/types";
-import { usePreview } from "./context";
+import { usePreview, useText } from "./context";
 import NodeList from "./NodeList.vue";
 import NodeTools from "./NodeTools.vue";
 
 defineProps<{ group: Group; parentId?: string }>();
 const preview = usePreview();
+const text = useText();
 </script>
 
 <template>
@@ -27,15 +28,15 @@ const preview = usePreview();
                 :aria-expanded="preview.isOpen(group)"
                 @click="preview.toggle(group)"
             >
-                <span>{{ group.title.en }}</span>
-                <span v-if="group.help" class="help">{{ group.help.en }}</span>
+                <span>{{ text(group.title) }}</span>
+                <span v-if="group.help" class="help">{{ text(group.help) }}</span>
             </button>
             <input
                 v-if="group.switch"
                 type="checkbox"
                 role="switch"
                 class="toggle"
-                :aria-label="`Switch of ${group.title.en}`"
+                :aria-label="`Switch of ${text(group.title)}`"
                 :checked="group.switch.defaultOn"
                 disabled
             />
@@ -49,7 +50,7 @@ const preview = usePreview();
             :class="{ off: group.switch && !group.switch.defaultOn }"
             @dragover="preview.drag.overList($event, group.id)"
         >
-            <NodeList :parent-id="group.id" :add-label="`Add to ${group.title.en}`" />
+            <NodeList :parent-id="group.id" :add-label="`Add to ${text(group.title)}`" />
         </div>
     </div>
 </template>
