@@ -30,6 +30,12 @@ export function saveNode(config: Config, node: ConfigNode, parentId?: string): v
     }
 }
 
+/** Moves everything on the top level into the page, which then is the only node there. */
+export function migrateIntoPage(config: Config, page: Page): void {
+    page.children = config.children;
+    config.children = [page];
+}
+
 export function removeNode(config: Config, id: string): void {
     if (findNode(config, id)) {
         const siblings = childrenOf(config, parentOf(config, id)?.id);

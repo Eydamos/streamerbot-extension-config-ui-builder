@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConfigPreview from "../../src/components/preview/ConfigPreview.vue";
 import type { ConfigNode } from "../../src/model/types";
-import { bool, config, text, page } from "../validation/builders";
+import { bool, config, group, text, page } from "../validation/builders";
 import { button } from "./form";
 
 const open = (children: ConfigNode[], extra = {}) =>
@@ -17,6 +17,21 @@ describe("ConfigPreview", () => {
         [{ name: "" }, "Untitled"],
     ])("titles the window %o", (extra, title) => {
         expect(open([], extra).get(".window-title").text()).toBe(title);
+    });
+
+    it.each<[string, ConfigNode[], boolean]>([
+        ["an empty config", [], false],
+        ["a config with a page", [page("p", [text("a")])], false],
+        ["a field", [text("a")], true],
+        ["an empty group", [group("g", [])], true],
+    ])("offers to migrate %s only without pages", async (_, children, shown) => {
+        const preview = open(children);
+        const migrate = preview.find('[aria-label="Migrate config into page"]');
+        expect(migrate.exists()).toBe(shown);
+        if (shown) {
+            await migrate.trigger("click");
+            expect(preview.emitted("migrate")).toHaveLength(1);
+        }
     });
 
     it("marks required fields and shows the help below the input", () => {

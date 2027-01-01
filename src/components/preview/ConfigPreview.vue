@@ -19,6 +19,7 @@ const props = defineProps<{ config: Config; page?: string; opened?: Record<strin
 const emit = defineEmits<{
     add: [parentId: string | undefined];
     addPage: [parentId: string | undefined];
+    migrate: [];
     edit: [id: string];
     remove: [id: string];
     duplicate: [id: string];
@@ -213,7 +214,15 @@ const title = computed(
         @dragleave="drag.leave"
         @drop.prevent="drag.drop()"
     >
-        <p class="window-title">{{ title }}</p>
+        <div class="window-head">
+            <p class="window-title">{{ title }}</p>
+            <IconButton
+                v-if="!selected && config.children.length"
+                icon="document_add"
+                label="Migrate config into page"
+                @click="emit('migrate')"
+            />
+        </div>
         <div v-if="selected" class="pages">
             <PageNav :selected="selected" />
             <PageContent :page="selected" />
