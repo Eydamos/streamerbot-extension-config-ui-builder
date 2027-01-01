@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveNode, newConfig, removeNode, saveField } from "../../src/model/edit";
+import { newConfig, removeNode, saveNode, shiftNode } from "../../src/model/edit";
 import { bool, config, text } from "../validation/builders";
 
 const keys = (c: ReturnType<typeof config>) => c.children.map((node) => node.key);
@@ -11,26 +11,26 @@ describe("editing the config", () => {
 
     it("appends a new field and replaces an existing one in place", () => {
         const c = config([text("a"), text("b")]);
-        saveField(c, bool("c"));
-        saveField(c, text("x", { id: "a" }));
+        saveNode(c, bool("c"));
+        saveNode(c, text("x", { id: "a" }));
         expect(keys(c)).toEqual(["x", "b", "c"]);
     });
 
     it("moves among siblings and stops at the ends", () => {
         const c = config([text("a"), text("b")]);
-        moveNode(c, "a", -1);
-        moveNode(c, "b", 1);
-        moveNode(c, "unknown", 1);
+        shiftNode(c, "a", -1);
+        shiftNode(c, "b", 1);
+        shiftNode(c, "unknown", 1);
         expect(keys(c)).toEqual(["a", "b"]);
-        moveNode(c, "b", -1);
+        shiftNode(c, "b", -1);
         expect(keys(c)).toEqual(["b", "a"]);
     });
 
     it("moves a node over several places", () => {
         const c = config([text("a"), text("b"), text("c")]);
-        moveNode(c, "a", 2);
+        shiftNode(c, "a", 2);
         expect(keys(c)).toEqual(["b", "c", "a"]);
-        moveNode(c, "a", -2);
+        shiftNode(c, "a", -2);
         expect(keys(c)).toEqual(["a", "b", "c"]);
     });
 

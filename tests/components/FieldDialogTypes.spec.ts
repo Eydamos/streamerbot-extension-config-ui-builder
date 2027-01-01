@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import FieldDialog from "../../src/components/editor/FieldDialog.vue";
 import type { Field } from "../../src/model/types";
 import { choice, config, duration, multiChoice, numberField, option, range, text } from "../validation/builders";
-import { button, description, errors, input } from "./form";
+import { choose, button, description, errors, input } from "./form";
 
 const open = (field?: Field) =>
     mount(FieldDialog, { props: { config: config(field ? [field] : []), field }, attachTo: document.body });
@@ -15,7 +15,7 @@ const notes = (dialog: Dialog) => dialog.findAll(".notes li").map((note) => note
 
 async function add(kind: string) {
     const dialog = open();
-    await button(dialog, kind).trigger("click");
+    await choose(dialog, kind);
     await input(dialog, "Key").setValue("a");
     await input(dialog, "Label").setValue("A");
     return dialog;
@@ -30,12 +30,23 @@ describe("FieldDialog for the other types", () => {
         document.body.innerHTML = "";
     });
 
-    it("offers all ten types", () => {
-        expect(
-            open()
-                .findAll(".choices button")
-                .map((b) => b.text()),
-        ).toEqual([
+    const options = (dialog: Dialog) => dialog.findAll("select option").map((option) => option.text());
+    const allowing = (allowed: { fields: boolean; group: boolean; page: boolean }) =>
+        mount(FieldDialog, { props: { config: config([]), allowed }, attachTo: document.body });
+
+    it("asks first for a page or a field when both fit", async () => {
+        const dialog = open();
+        expect(dialog.findAll(".choices button").map((b) => b.text())).toEqual(["Page", "Field"]);
+        expect(dialog.find("form").exists()).toBe(false);
+        await button(dialog, "Page").trigger("click");
+        expect(dialog.emitted("container")).toEqual([["page"]]);
+    });
+
+    it("shows only the type list until a type is chosen", async () => {
+        const dialog = open();
+        await button(dialog, "Field").trigger("click");
+        expect(options(dialog)).toEqual([
+            "Choose a type",
             "Text",
             "Integer",
             "Decimal",
@@ -46,7 +57,20 @@ describe("FieldDialog for the other types", () => {
             "Date",
             "Date and time",
             "Duration",
+            "Group",
         ]);
+        expect(dialog.findAll("input")).toHaveLength(0);
+        await submit(dialog);
+        expect(dialog.emitted("save")).toBeUndefined();
+        await choose(dialog, "Group");
+        expect(dialog.emitted("container")).toEqual([["group"]]);
+    });
+
+    it("shows the type list at once where no page fits, without Group inside a group", () => {
+        expect(options(allowing({ fields: true, group: true, page: false }))).toContain("Group");
+        const inGroup = allowing({ fields: true, group: false, page: false });
+        expect(options(inGroup)).not.toContain("Group");
+        expect(inGroup.findAll(".choices button")).toHaveLength(0);
     });
 
     it("creates a number from number inputs", async () => {
@@ -285,9 +309,15 @@ describe("FieldDialog for the other types", () => {
         expect([1, 2].map((n) => named(dialog, `Option ${n} default`).element.checked)).toEqual([false, false]);
     });
 
-    it("has no type switch for a new field", async () => {
-        const dialog = await add("Text");
-        expect(dialog.text()).not.toContain("Type");
+    it("keeps what fits when the type of a new field changes", async () => {
+        const dialog = await add("Integer");
+        await input(dialog, "Minimum").setValue("5");
+        await choose(dialog, "Decimal");
+        expect(input(dialog, "Key").element.value).toBe("a");
+        expect(input(dialog, "Minimum").element.value).toBe("5");
+        await choose(dialog, "Choice");
+        expect(input(dialog, "Type").element.value).toBe("choice");
+        expect(input(dialog, "Key").element.value).toBe("a");
     });
 
     it.each([duration("a", { min: 5, max: 1 }), range("a", { min: "invalid" }), text("a", { multiline: 0 })])(

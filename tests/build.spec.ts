@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { PAGE_ICONS } from "../src/components/icons";
 
 const HINT = "The page could not load. Extract the whole archive, then open index.html again.";
 
@@ -55,7 +56,18 @@ describe("build for file://", () => {
     });
 
     it("ships the icons as files, not inside the script", () => {
-        const names = ["dismiss", "clipboard", "add", "arrow_up", "arrow_down", "edit", "delete", "more_vertical"];
+        const pageIcons = Object.values(PAGE_ICONS);
+        const names = [
+            "dismiss",
+            "clipboard",
+            "add",
+            "arrow_up",
+            "arrow_down",
+            "edit",
+            "delete",
+            "more_vertical",
+            ...pageIcons,
+        ];
         for (const name of names.map((icon) => `${icon}_20_regular`)) {
             expect(read(`assets/icons/${name}.svg`)).toContain('fill="#ffffff"');
         }

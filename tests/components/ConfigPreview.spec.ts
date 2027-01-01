@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConfigPreview from "../../src/components/preview/ConfigPreview.vue";
 import type { ConfigNode } from "../../src/model/types";
-import { bool, config, text } from "../validation/builders";
+import { bool, config, text, page } from "../validation/builders";
 import { button } from "./form";
 
 const open = (children: ConfigNode[], extra = {}) =>
@@ -92,12 +92,12 @@ describe("ConfigPreview", () => {
         await over(10);
         expect(order()).toEqual(["c", "a", "b"]);
         expect(preview.get('[data-id="c"]').classes()).toContain("dragged");
-        expect(preview.emitted("move")).toBeUndefined();
+        expect(preview.emitted("relocate")).toBeUndefined();
         await over(180);
         expect(order()).toEqual(["a", "c", "b"]);
         await over(10);
         await preview.get(".window").trigger("drop");
-        expect(preview.emitted("move")).toEqual([["c", -2]]);
+        expect(preview.emitted("relocate")).toEqual([["c", undefined, 0]]);
         expect(preview.find(".dragged").exists()).toBe(false);
     });
 
@@ -114,7 +114,7 @@ describe("ConfigPreview", () => {
         await over(260);
         await handle("a").trigger("dragend");
         expect(order()).toEqual(["a", "b", "c"]);
-        expect(preview.emitted("move")).toBeUndefined();
+        expect(preview.emitted("relocate")).toBeUndefined();
     });
 
     it("ignores a drag of something else, and a drop at the old place", async () => {
@@ -124,7 +124,7 @@ describe("ConfigPreview", () => {
         await handle("b").trigger("dragstart");
         await preview.get(".window").trigger("drop");
         expect(order()).toEqual(["a", "b", "c"]);
-        expect(preview.emitted("move")).toBeUndefined();
+        expect(preview.emitted("relocate")).toBeUndefined();
     });
 
     it("keeps the arrows for screen readers only", () => {
@@ -133,8 +133,14 @@ describe("ConfigPreview", () => {
         expect(button(preview, "Edit a").classes()).not.toContain("move");
     });
 
-    it("shows a big add button in an empty config", () => {
+    it("shows a big add button in an empty config", async () => {
         expect(button(open([]), "Add field").classes()).toContain("big");
         expect(button(open([text("a")]), "Add field").classes()).not.toContain("big");
+        expect(button(open([page("p", [])]), "Add to p").classes()).toContain("big");
+        // A page on the second level can only take fields and groups, so its plus does not ask for attention.
+        const below = open([page("p", [page("q", [])])]);
+        await below.get('[data-id="p"] .nav-button').trigger("click");
+        await below.get(".card-button").trigger("click");
+        expect(button(below, "Add to q").classes()).not.toContain("big");
     });
 });
