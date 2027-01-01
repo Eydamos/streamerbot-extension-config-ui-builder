@@ -1,0 +1,66 @@
+// @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
+import { build } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const HINT = "The page could not load. Extract the whole archive, then open index.html again.";
+
+describe("build for file://", () => {
+    const outDir = mkdtempSync(join(tmpdir(), "builder-dist-"));
+    const read = (file: string) => readFileSync(join(outDir, file), "utf8");
+
+    beforeAll(async () => {
+        const root = fileURLToPath(new URL("..", import.meta.url));
+        await build({ root, logLevel: "silent", build: { outDir, emptyOutDir: true } });
+    }, 60_000);
+
+    afterAll(() => rmSync(outDir, { recursive: true, force: true }));
+
+    it("loads only classic deferred scripts with relative paths, Vue first", () => {
+        const html = read("index.html");
+        expect(html).not.toMatch(/type="module"|crossorigin/);
+        const sources = [...html.matchAll(/<script defer src="([^"]+)"/g)].map((match) => match[1]);
+        expect(sources).toEqual(["./js/vendor/vue.runtime.global.prod.js", "./js/app.js"]);
+        expect(html).toContain('href="./css/app.css"');
+    });
+
+    it("indents the injected tags like the rest of the head", () => {
+        const indents = [...read("index.html").matchAll(/^( *)<(?:meta|title|script|link)/gm)].map((match) => match[1]);
+        expect(new Set(indents)).toEqual(new Set([" ".repeat(8)]));
+    });
+
+    it("indents with spaces and keeps our files within 120 columns", () => {
+        const own = ["index.html", "css/app.css", "js/app.js"];
+        for (const file of own) {
+            expect(read(file), file).not.toMatch(/^ *\t/m);
+            expect(
+                read(file)
+                    .split("\n")
+                    .filter((line) => line.length > 120),
+                file,
+            ).toEqual([]);
+        }
+    });
+
+    it("ships the Vue production build unchanged", () => {
+        const source = new URL("../node_modules/vue/dist/vue.runtime.global.prod.js", import.meta.url);
+        expect(read("js/vendor/vue.runtime.global.prod.js")).toBe(readFileSync(source, "utf8"));
+    });
+
+    it("replaces the load hint with the app", async () => {
+        const window = new Window({
+            settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true },
+        });
+        window.document.write(read("index.html").replace(/<script[^>]*><\/script>|<link[^>]*>/g, ""));
+        const app = () => window.document.querySelector("#app")?.textContent?.trim();
+        expect(app()).toBe(HINT);
+        window.eval(read("js/vendor/vue.runtime.global.prod.js"));
+        window.eval(read("js/app.js"));
+        expect(app()).toBe("Config UI Builder (library 0.5.0)");
+        await window.happyDOM.close();
+    });
+});
