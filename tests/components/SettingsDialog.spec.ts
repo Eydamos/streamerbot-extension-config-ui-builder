@@ -31,7 +31,7 @@ describe("SettingsDialog", () => {
 
     it("cannot be left on the first run without saving", async () => {
         const dialog = open(newConfig(), true);
-        expect(dialog.findAll("button").map((b) => b.text())).toEqual(["Save"]);
+        expect(dialog.findAll("footer button, header button").map((b) => b.text())).toEqual(["Save"]);
         const element = dialog.get("dialog").element;
         const cancel = new Event("cancel", { cancelable: true });
         element.dispatchEvent(cancel);

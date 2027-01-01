@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, provide, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from "vue";
 import { childrenOf, findNode, parentOf } from "../../model/edit";
+import { resolveText, usedCultures } from "../../model/localized";
 import type { Config, Group, Page } from "../../model/types";
 import { validateConfig } from "../../validation/validateConfig";
-import { PREVIEW } from "./context";
+import IconButton from "../IconButton.vue";
+import { CULTURE, PREVIEW } from "./context";
+import LanguageDialog from "./LanguageDialog.vue";
 import NodeList from "./NodeList.vue";
 import PageContent from "./PageContent.vue";
 import PageNav from "./PageNav.vue";
@@ -19,6 +22,8 @@ const emit = defineEmits<{
     move: [id: string, offset: number];
     relocate: [id: string, parentId: string | undefined, index: number];
     "update:page": [id: string];
+    addLanguage: [culture: string];
+    removeLanguage: [culture: string];
 }>();
 
 const root = useTemplateRef("root");
@@ -117,9 +122,38 @@ provide(PREVIEW, {
     problem: (id) => problems.value.get(id),
 });
 
+const languages = computed(() => usedCultures(props.config));
+const languageId = useId();
+const culture = ref("en");
+const adding = ref(false);
+const languageSelect = useTemplateRef("languageSelect");
+provide(CULTURE, culture);
+
+// A language that the config no longer has gives English again.
+watch(languages, (all) => {
+    if (!all.includes(culture.value)) {
+        culture.value = "en";
+    }
+});
+
+function addLanguage(added: string) {
+    emit("addLanguage", added);
+    culture.value = added;
+    adding.value = false;
+}
+
+// The button is disabled for English, so the focus moves to the choice.
+async function removeLanguage() {
+    emit("removeLanguage", culture.value);
+    await nextTick();
+    if (culture.value === "en") {
+        languageSelect.value!.focus();
+    }
+}
+
 const title = computed(
     () =>
-        props.config.title?.en ||
+        resolveText(props.config.title, culture.value) ||
         props.config.name
             .split("_")
             .filter(Boolean)
@@ -130,6 +164,20 @@ const title = computed(
 </script>
 
 <template>
+    <div class="preview-language">
+        <label :for="languageId">Preview language</label>
+        <select :id="languageId" ref="languageSelect" v-model="culture">
+            <option v-for="code in ['en', ...languages]" :key="code" :value="code">{{ code }}</option>
+        </select>
+        <IconButton icon="add" label="Add a language" @click="adding = true" />
+        <IconButton
+            icon="delete"
+            :label="`Delete the language ${culture}`"
+            :disabled="culture === 'en'"
+            @click="removeLanguage"
+        />
+    </div>
+    <LanguageDialog v-if="adding" :used="languages" @add="addLanguage" @close="adding = false" />
     <section
         ref="root"
         class="window"

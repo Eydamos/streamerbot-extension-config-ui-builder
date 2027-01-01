@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { nextTick, useId, useTemplateRef } from "vue";
 import IconButton from "../../IconButton.vue";
+import TextRows from "../TextRows.vue";
 import { newOption, type OptionDraft } from "../draft";
 
 // single: at most one option is the default.
-const props = defineProps<{ single: boolean; errors: (property: string) => string[] }>();
+const props = defineProps<{ single: boolean; cultures: string[]; errors: (property: string) => string[] }>();
 const options = defineModel<OptionDraft[]>({ required: true });
 
 const id = useId();
 const list = useTemplateRef("list");
 
 async function add() {
-    options.value.push(newOption());
+    options.value.push(newOption(props.cultures));
     await nextTick();
     const values = list.value!.querySelectorAll<HTMLInputElement>("[data-value]");
     values[values.length - 1]!.focus();
@@ -70,12 +71,12 @@ const listErrors = () => [...props.errors("options"), ...props.errors("default")
                     :aria-label="`Option ${index + 1} value`"
                     :aria-describedby="rowErrors(index).length ? `${id}-${option.row}` : undefined"
                 />
-                <input
+                <TextRows
                     v-model="option.label"
-                    placeholder="Label"
-                    aria-required="true"
-                    :aria-label="`Option ${index + 1} label`"
-                    :aria-describedby="rowErrors(index).length ? `${id}-${option.row}` : undefined"
+                    :label="`Option ${index + 1} label`"
+                    :describedby="rowErrors(index).length ? `${id}-${option.row}` : undefined"
+                    required
+                    compact
                 />
                 <label>
                     <input

@@ -23,7 +23,7 @@ describe("GroupDialog", () => {
         expect(isRequired(dialog, "Title")).toBe(true);
         expect(has(dialog, "Switch key")).toBe(false);
         await submit(dialog);
-        expect(errors(dialog, "Title")).toContain("empty");
+        expect(errors(dialog, "Title")).toContain("needs an English text");
         await input(dialog, "Key").setValue("sounds");
         await input(dialog, "Title").setValue("Sounds");
         await input(dialog, "Expanded").setValue(true);

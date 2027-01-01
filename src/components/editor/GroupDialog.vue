@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { withEnglish, withOptionalEnglish } from "../../model/localized";
+import { fromRows, toRows, usedCultures } from "../../model/localized";
 import type { Config, Group } from "../../model/types";
 import { validateElement } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
 import ModalDialog from "../ModalDialog.vue";
 import FormField from "./FormField.vue";
+import TextRows from "./TextRows.vue";
 
 const props = defineProps<{ config: Config; group?: Group }>();
 const emit = defineEmits<{ save: [group: Group]; close: [] }>();
 
 const original = props.group;
+const cultures = usedCultures(props.config);
 const draft = reactive({
     key: original?.key ?? "",
-    title: original?.title.en ?? "",
-    help: original?.help?.en ?? "",
+    title: toRows(original?.title, cultures),
+    help: toRows(original?.help, cultures),
     expanded: original?.expanded ?? false,
     hasSwitch: !!original?.switch,
     switchKey: original?.switch?.key ?? "",
@@ -30,8 +32,8 @@ function save() {
         kind: "group",
         id: original?.id ?? crypto.randomUUID(),
         key: draft.key,
-        title: withEnglish(original?.title, draft.title),
-        help: withOptionalEnglish(original?.help, draft.help),
+        title: fromRows(draft.title) ?? {},
+        help: fromRows(draft.help),
         expanded: draft.expanded,
         switch: draft.hasSwitch ? { key: draft.switchKey, defaultOn: draft.defaultOn } : undefined,
         children: original?.children ?? [],
@@ -62,23 +64,20 @@ function save() {
                     :aria-describedby="describedby"
                 />
             </FormField>
-            <FormField
-                v-slot="{ id, describedby }"
+            <TextRows
+                v-model="draft.title"
                 label="Title"
                 hint="Heading of the group."
                 required
                 :errors="errors('title')"
-            >
-                <input :id="id" v-model="draft.title" aria-required="true" :aria-describedby="describedby" />
-            </FormField>
-            <FormField
-                v-slot="{ id, describedby }"
+            />
+            <TextRows
+                v-model="draft.help"
                 label="Help"
                 hint="Explanation below the title of the group."
+                multiline
                 :errors="errors('help')"
-            >
-                <textarea :id="id" v-model="draft.help" rows="2" :aria-describedby="describedby" />
-            </FormField>
+            />
             <FormField
                 v-slot="{ id, describedby }"
                 label="Expanded"

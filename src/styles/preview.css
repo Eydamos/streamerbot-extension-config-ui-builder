@@ -365,3 +365,12 @@
     top: 50%;
     transform: translateY(-50%);
 }
+
+.preview-language {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 48rem;
+    margin: 1rem auto -1rem;
+}

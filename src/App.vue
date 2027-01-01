@@ -8,6 +8,7 @@ import SettingsDialog from "./components/editor/SettingsDialog.vue";
 import ConfigPreview from "./components/preview/ConfigPreview.vue";
 import { allowedKinds, findNode, moveNode, newConfig, parentOf, removeNode, saveNode, shiftNode } from "./model/edit";
 import { LIBRARY_VERSION } from "./model/library";
+import { removeCulture } from "./model/localized";
 import type { Config, Field, Group, Page } from "./model/types";
 
 type OpenDialog =
@@ -95,6 +96,16 @@ function relocate(id: string, parentId: string | undefined, index: number) {
     }
 }
 
+function addLanguage(culture: string) {
+    config.languages = [...(config.languages ?? []), culture];
+}
+
+function removeLanguage(culture: string) {
+    if (window.confirm(`Delete the language '${culture}' and all its texts?`)) {
+        removeCulture(config, culture);
+    }
+}
+
 function applySettings(settings: Partial<Config>) {
     Object.assign(config, settings);
     open.value = undefined;
@@ -104,6 +115,7 @@ function startNew() {
     if (window.confirm("Discard the current config?")) {
         // Object.assign keeps the title, which a new config does not have.
         delete config.title;
+        delete config.languages;
         Object.assign(config, newConfig());
         page.value = undefined;
         opened.value = {};
@@ -132,6 +144,8 @@ function startNew() {
             @remove="remove"
             @move="(id, offset) => shiftNode(config, id, offset)"
             @relocate="relocate"
+            @add-language="addLanguage"
+            @remove-language="removeLanguage"
         />
     </main>
     <CodeDialog

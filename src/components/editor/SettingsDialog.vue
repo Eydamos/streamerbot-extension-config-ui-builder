@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { withOptionalEnglish } from "../../model/localized";
+import { fromRows, toRows, usedCultures } from "../../model/localized";
 import type { Config } from "../../model/types";
 import { validateSettings } from "../../validation/validateConfig";
 import { vFocus } from "../focus";
 import ModalDialog from "../ModalDialog.vue";
 import FormField from "./FormField.vue";
+import TextRows from "./TextRows.vue";
 
 type Settings = Pick<Config, "author" | "name" | "title" | "version" | "requireLibrary">;
 
@@ -16,7 +17,7 @@ const emit = defineEmits<{ save: [settings: Settings]; close: [] }>();
 const values = ref({
     author: props.config.author,
     name: props.config.name,
-    title: props.config.title?.en ?? "",
+    title: toRows(props.config.title, usedCultures(props.config)),
     version: props.config.version ?? "",
     requireLibrary: props.config.requireLibrary ?? "",
 });
@@ -59,7 +60,7 @@ const errors = (property: string) =>
     problems.value.filter((problem) => problem.property === property).map((problem) => problem.message);
 
 function save() {
-    const settings: Settings = { ...values.value, title: withOptionalEnglish(props.config.title, values.value.title) };
+    const settings: Settings = { ...values.value, title: fromRows(values.value.title) };
     problems.value = validateSettings({ ...props.config, ...settings });
     if (!problems.value.length) {
         emit("save", settings);
@@ -70,33 +71,41 @@ function save() {
 <template>
     <ModalDialog title="Settings" :locked="firstRun" @close="emit('close')">
         <form novalidate @submit.prevent="save">
-            <FormField
-                v-for="(input, index) in inputs"
-                :key="input.property"
-                v-slot="{ id, describedby }"
-                :label="input.label"
-                :hint="input.hint"
-                :required="input.required"
-                :errors="errors(input.property)"
-            >
-                <!-- The first input gets the focus. -->
-                <input
-                    v-if="index === 0"
-                    :id="id"
-                    v-model="values[input.property]"
-                    v-focus
-                    autofocus
-                    :aria-required="input.required"
-                    :aria-describedby="describedby"
+            <template v-for="(input, index) in inputs" :key="input.property">
+                <TextRows
+                    v-if="input.property === 'title'"
+                    v-model="values.title"
+                    :label="input.label"
+                    :hint="input.hint"
+                    :errors="errors('title')"
                 />
-                <input
+                <FormField
                     v-else
-                    :id="id"
-                    v-model="values[input.property]"
-                    :aria-required="input.required"
-                    :aria-describedby="describedby"
-                />
-            </FormField>
+                    v-slot="{ id, describedby }"
+                    :label="input.label"
+                    :hint="input.hint"
+                    :required="input.required"
+                    :errors="errors(input.property)"
+                >
+                    <!-- The first input gets the focus. -->
+                    <input
+                        v-if="index === 0"
+                        :id="id"
+                        v-model="values[input.property]"
+                        v-focus
+                        autofocus
+                        :aria-required="input.required"
+                        :aria-describedby="describedby"
+                    />
+                    <input
+                        v-else
+                        :id="id"
+                        v-model="values[input.property]"
+                        :aria-required="input.required"
+                        :aria-describedby="describedby"
+                    />
+                </FormField>
+            </template>
             <footer>
                 <button type="submit" class="primary">Save</button>
                 <button v-if="!firstRun" type="button" @click="emit('close')">Cancel</button>

@@ -2,11 +2,12 @@
 import { computed } from "vue";
 import type { Page } from "../../model/types";
 import { iconSource, PAGE_ICONS } from "../icons";
-import { usePreview } from "./context";
+import { usePreview, useText } from "./context";
 import NodeTools from "./NodeTools.vue";
 
 const props = defineProps<{ selected: Page }>();
 const preview = usePreview();
+const text = useText();
 
 // The pages below a page show when it or one of them is chosen.
 const items = computed(() =>
@@ -54,7 +55,7 @@ function problem(page: Page): string | undefined {
                 @click="preview.select(page.id)"
             >
                 <img v-if="page.icon && PAGE_ICONS[page.icon]" :src="iconSource(PAGE_ICONS[page.icon]!)" alt="" />
-                {{ page.title.en }}
+                {{ text(page.title) }}
             </button>
             <span v-if="problem(page)" class="sr-only">{{ problem(page) }}</span>
             <NodeTools v-if="!ghost" :node="page" />
