@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App.vue";
-import { choose, button, errors, input } from "./components/form";
+import { addText, choose, button, errors, input } from "./components/form";
 
 const mountApp = () => mount(App, { attachTo: document.body });
 
@@ -14,14 +14,6 @@ async function readyApp() {
     return app;
 }
 
-async function addText(app: VueWrapper, key: string, label: string) {
-    await button(app, "Add field").trigger("click");
-    await choose(app, "Text");
-    await input(app, "Key").setValue(key);
-    await input(app, "Label").setValue(label);
-    await app.get("form").trigger("submit");
-}
-
 describe("App", () => {
     afterEach(() => {
         document.body.innerHTML = "";
@@ -31,7 +23,9 @@ describe("App", () => {
     it("has the title and the actions in a header", () => {
         const header = mountApp().get("header");
         expect(header.get("h1").text()).toBe("Config UI Builder (library 0.5.1)");
-        expect(header.findAll("button").map((b) => b.text())).toEqual([
+        expect(header.findAll("button").map((b) => b.attributes("aria-label") ?? b.text())).toEqual([
+            "Undo",
+            "Redo",
             "New",
             "Import",
             "Export",
@@ -45,6 +39,8 @@ describe("App", () => {
         expect(hints.map((hint) => hint.text())).toEqual([
             "Ctrl+C copies the element under the mouse",
             "Ctrl+V shows the copy, a click places it",
+            "Ctrl+Z undoes the last change",
+            "Ctrl+Y redoes it",
             "Esc cancels",
         ]);
         expect(hints[0]!.findAll("kbd").map((key) => key.text())).toEqual(["Ctrl", "C"]);

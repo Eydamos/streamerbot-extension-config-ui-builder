@@ -37,6 +37,12 @@ opens **Add page**. **Save** creates the page and moves all fields and groups in
 `Sound (2)`. With the mouse you can also point at an element, press `Ctrl+C` and then `Ctrl+V` (`Cmd` on a Mac). A gray
 copy follows the mouse. A click places it, `Esc` cancels.
 
+## Undo and redo
+
+**Undo** and **Redo** at the top take back a change to the config and bring it again, also after **New** and **Import**.
+The keys are `Ctrl+Z`, and `Ctrl+Y` or `Ctrl+Shift+Z` (`Cmd` on a Mac). In a field that you type in, these keys undo
+your typing. The builder keeps 100 states until you reload the page.
+
 ## Save, export and import
 
 The browser keeps your config. **Export** saves a config without problems as a `.json` file. The file has the same
