@@ -192,9 +192,10 @@ export function toField(draft: Draft, original?: Field): Field {
     switch (kind) {
         case "text": {
             const lines = draft.lines.trim() ? Number(draft.lines) : undefined;
-            const multiline = draft.bad.lines ? NaN : lines;
+            // One line is a text without lines. The library refuses 1.
+            const multiline = draft.bad.lines ? NaN : lines === 1 ? undefined : lines;
             // A single-line input does not show line breaks, so they must not stay in the value.
-            const value = multiline! > 1 ? draft.default : draft.default.replace(/[\r\n]/g, "");
+            const value = multiline ? draft.default : draft.default.replace(/[\r\n]/g, "");
             return { ...common, kind, default: value || undefined, multiline };
         }
         case "integer":

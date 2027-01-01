@@ -30,7 +30,7 @@ describe("App", () => {
 
     it("has the title and the actions in a header", () => {
         const header = mountApp().get("header");
-        expect(header.get("h1").text()).toBe("Config UI Builder (library 0.5.0)");
+        expect(header.get("h1").text()).toBe("Config UI Builder (library 0.5.1)");
         expect(header.findAll("button").map((b) => b.text())).toEqual([
             "New",
             "Import",

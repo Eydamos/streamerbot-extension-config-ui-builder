@@ -45,7 +45,7 @@ describe("code generator", () => {
     .Title("Example")
     .Title("de", "Beispiel")
     .Version("1.0.0")
-    .RequireLibrary("0.5.0")
+    .RequireLibrary("0.5.1")
     .Page("general", p => p
         .Title("General")
         .Title("de", "Allgemein")

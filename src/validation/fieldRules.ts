@@ -28,7 +28,7 @@ export function checkField(field: Field, report: Report, checkText: CheckText): 
                 report("TextDefaultEmpty", "The default text must not be empty or only spaces.", "default");
             }
             const lines = field.multiline;
-            if (lines !== undefined && !(Number.isInteger(lines) && lines >= 1 && lines <= MAX_INT)) {
+            if (lines !== undefined && !(Number.isInteger(lines) && lines >= 2 && lines <= MAX_INT)) {
                 report("MultilineInvalid", `Lines must be a whole number from 1 to ${MAX_INT}.`, "multiline");
             }
             break;

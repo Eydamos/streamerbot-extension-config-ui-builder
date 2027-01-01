@@ -158,8 +158,12 @@ function readOptions(props: Props): Option[] {
 
 function readValues(props: Props, kind: Field["kind"]): object {
     switch (kind) {
-        case "text":
-            return { default: props.filled("default"), multiline: props.count("lines") };
+        case "text": {
+            const value = props.filled("default");
+            const lines = props.count("lines");
+            // The library 0.5.0 stored one line as 1.
+            return { default: value, multiline: lines === 1 ? undefined : lines };
+        }
         case "bool":
             return { default: props.boolean("default") ?? false, asCheckbox: props.boolean("asCheckbox") ?? false };
         case "integer":

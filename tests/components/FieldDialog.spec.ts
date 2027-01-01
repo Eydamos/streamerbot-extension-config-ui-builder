@@ -70,7 +70,7 @@ describe("FieldDialog", () => {
         await input(dialog, "Key").setValue("a");
         await input(dialog, "Label").setValue("A");
         await submit(dialog);
-        expect(saved(dialog)).toMatchObject({ default: "onetwo", multiline: 1 });
+        expect(saved(dialog)).toMatchObject({ default: "onetwo", multiline: undefined });
     });
 
     it("takes the lines as a number from 1 and reports text that is no number", async () => {

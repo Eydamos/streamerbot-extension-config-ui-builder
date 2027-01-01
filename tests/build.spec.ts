@@ -89,7 +89,7 @@ describe("build for file://", () => {
         window.eval(read("js/vendor/vue.runtime.global.prod.js"));
         window.eval(read("js/app.js"));
         const find = (selector: string) => window.document.querySelector(selector)?.textContent?.trim();
-        expect(find("#app h1")).toBe("Config UI Builder (library 0.5.0)");
+        expect(find("#app h1")).toBe("Config UI Builder (library 0.5.1)");
         const actions = [...window.document.querySelectorAll("#app header button")].map((b) => b.textContent.trim());
         expect(actions).toEqual(["New", "Import", "Export", "Settings", "Show code"]);
         await window.happyDOM.close();

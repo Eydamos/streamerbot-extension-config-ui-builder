@@ -25,7 +25,7 @@ function readLines(event: Event) {
     <FormField
         v-slot="{ id, describedby }"
         label="Lines"
-        hint="Height of the input. A whole number from 1. More than 1 gives a text box with several lines."
+        hint="Height of the input. Empty or 1: one line. From 2: a text box with that many lines."
         :errors="errors('multiline')"
     >
         <input

@@ -27,6 +27,12 @@ function read(text: string) {
 const error = (text: string) => (readSchema(text) as { error: string }).error;
 
 describe("readSchema", () => {
+    // The library 0.5.0 stored one line as "lines": 1. Since 0.5.1 a single line has no "lines".
+    it("reads one line as a text without lines", () => {
+        const result = readSchema(schema([field("text", { lines: 1 })]));
+        expect("config" in result && result.config.children[0]).not.toHaveProperty("multiline");
+    });
+
     it("gives a config that writes the same text again, without rounding a number", () => {
         const config = read(REFERENCE);
         expect(validateConfig(config)).toEqual([]);

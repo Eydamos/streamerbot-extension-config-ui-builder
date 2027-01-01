@@ -3,7 +3,7 @@ import { EXAMPLE_CONFIG } from "../codegen/exampleConfig";
 import { bool, choice, duration, group, numberField, page, range, text } from "../validation/builders";
 
 /**
- * reference-schema.txt is what the library v0.5.0 stores for this config: build the code of generateDefinition and
+ * reference-schema.txt is what the library v0.5.1 stores for this config: build the code of generateDefinition and
  * write the description with SchemaWriter.
  */
 export const REFERENCE_CONFIG: Config = {
