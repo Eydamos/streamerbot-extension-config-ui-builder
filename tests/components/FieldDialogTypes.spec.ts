@@ -297,7 +297,45 @@ describe("FieldDialog for the other types", () => {
         await named(dialog, "Option 1 default").setValue(true);
         await input(dialog, "Type").setValue("date");
         await input(dialog, "Type").setValue("multiChoice");
-        expect(dialog.findAll(".option")).toHaveLength(2);
+        expect(dialog.findAll(".option")).toHaveLength(4);
+        expect(marks()).toEqual([true, false, true, false]);
+        expect(notes(dialog)).toEqual([]);
+    });
+
+    const values = (dialog: Dialog) =>
+        dialog.findAll<HTMLInputElement>("[data-value]").map((value) => value.element.value);
+
+    async function addOption(dialog: Dialog, value: string) {
+        await button(dialog, "Add option").trigger("click");
+        await dialog.findAll("[data-value]").at(-1)!.setValue(value);
+    }
+
+    it("keeps an unsaved option on the way back to the saved type", async () => {
+        const dialog = open(choice("a"));
+        await addOption(dialog, "typed");
+        const before = values(dialog);
+        await input(dialog, "Type").setValue("multiChoice");
+        await input(dialog, "Type").setValue("choice");
+        expect(values(dialog)).toEqual(before);
+    });
+
+    it("keeps an option typed under the other type, also after a detour", async () => {
+        const dialog = open(choice("a"));
+        await input(dialog, "Type").setValue("multiChoice");
+        await addOption(dialog, "typed");
+        const after = values(dialog);
+        await input(dialog, "Type").setValue("text");
+        await input(dialog, "Type").setValue("choice");
+        expect(values(dialog)).toEqual(after);
+    });
+
+    it("keeps a fraction over a whole number type, also when something else was typed there", async () => {
+        const dialog = open(numberField("a", { kind: "decimal", default: "2.5" }));
+        await input(dialog, "Type").setValue("integer");
+        await input(dialog, "Minimum").setValue("1");
+        await input(dialog, "Type").setValue("decimal");
+        expect(input(dialog, "Default").element.value).toBe("2.5");
+        expect(input(dialog, "Minimum").element.value).toBe("1");
     });
 
     it("drops several default marks when only one fits", async () => {
