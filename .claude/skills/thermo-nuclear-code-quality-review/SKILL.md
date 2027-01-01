@@ -20,10 +20,11 @@ Scope boundaries:
 
 - Judge structure and maintainability, not correctness. Hunting bugs is `/code-review`'s job; mention a bug if you trip
   over one, but do not spend the review looking for them.
-- Do not relitigate formatting. ktlint and google-java-format own that (GUIDEBOOK `SCEG-STYLE-1`/`SCEG-STYLE-4`); a
-  finding here must be about design, not whitespace.
-- This repo is Java/Kotlin (Spring Boot, gRPC, Reactor, coroutines) with Python tooling under `tools/` — phrase type-
-  and concurrency-level findings in those terms.
+- Do not relitigate formatting. Prettier owns that (`scripts/format.sh`, `.editorconfig`, `.prettierrc.json`). A finding
+  here must be about design, not whitespace.
+- This repo is TypeScript and Vue 3 (Composition API, `<script setup lang="ts">`), built with Vite and tested with
+  Vitest. Phrase type, reactivity and component findings in those terms. `AGENTS.md` holds the architecture and code
+  rules. A violation of them is a finding.
 
 ## Core Prompt
 
@@ -73,20 +74,20 @@ literal example.
    must earn its keep.
 
 6. **Push hard on type and boundary cleanliness.** Loose types silently move invariant-checking from the compiler to
-   every future reader. Question unchecked or `@Suppress("UNCHECKED_CAST")` casts, raw types, `Any`/`Object` payloads,
-   stringly-typed maps, `!!`, and needless nullability when a clearer typed boundary could exist. If a branch relies on
+   every future reader. Question `as` casts, `any`, `@ts-ignore`, untyped props and emits, stringly-typed records, the
+   non-null assertion `!`, and needless optional values when a clearer typed boundary could exist. If a branch relies on
    a silent fallback to paper over an unclear invariant, ask whether the boundary should be made explicit instead.
 
 7. **Keep logic in the canonical layer and reuse existing helpers.** Feature logic leaking into shared paths,
    implementation details leaking through APIs, and bespoke near-duplicates of existing utilities all normalize
-   architectural drift — and drift compounds. Push code toward the package, service, or module that already owns the
-   concept.
+   architectural drift — and drift compounds. Push code toward the module, composable, or component that already owns
+   the concept. `model`, `validation` and `codegen` must not import Vue.
 
 8. **Treat unnecessary sequential orchestration and non-atomic updates as design smells when the cleaner structure is
-   obvious.** In a Reactor/coroutine codebase, independent work serialized into a chain is both slower and harder to
-   read than the parallel composition it should be, and related updates that can leave state half-applied push failure
-   handling onto every caller. Do not over-index on micro-optimizations — flag orchestration complexity only where the
-   cleaner structure is visible.
+   obvious.** Independent `await` calls in a row are both slower and harder to read than `Promise.all`. Related updates
+   that can leave reactive state half-applied push failure handling onto every caller. State that a `watch` copies from
+   other state should usually be a `computed`. Do not over-index on micro-optimizations: flag orchestration complexity
+   only where the cleaner structure is visible.
 
 ## Review Questions
 
@@ -114,8 +115,8 @@ When you identify a problem, prefer suggestions like:
 - Change the ownership boundary so the feature becomes a natural extension of an existing abstraction.
 - Turn special-case logic into a simpler default flow with fewer exceptions; collapse duplicate branches into one
   clearer flow.
-- Extract a helper or pure function; split a large file into smaller focused modules; separate orchestration from
-  business logic.
+- Extract a pure function or composable; split a large component or file into smaller focused units; separate
+  orchestration from business logic.
 - Replace condition chains with a typed model or explicit dispatcher; make type boundaries explicit so control flow gets
   simpler.
 - Delete wrappers that do not meaningfully clarify the API; reuse the canonical helper instead of a near-duplicate; move
