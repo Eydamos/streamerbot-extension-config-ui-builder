@@ -1,5 +1,5 @@
-import { ref } from "vue";
-import { canMove, childrenOf, findNode, parentOf } from "../../model/edit";
+import { ref, shallowRef } from "vue";
+import { canPlace, childrenOf, findNode, parentOf } from "../../model/edit";
 import type { Config, ConfigNode } from "../../model/types";
 
 /** index counts the other nodes of the parent. on: the element that takes the node at its end. */
@@ -18,17 +18,32 @@ export interface Entry {
 export function useDrag(
     config: () => Config,
     relocate: (id: string, parentId: string | undefined, index: number) => void,
+    insert: (node: ConfigNode, parentId: string | undefined, index: number) => void,
 ) {
     const dragged = ref<string>();
+    // Set while a copy is placed: the copy, and the node it comes from.
+    const copy = shallowRef<ConfigNode>();
+    let from: string | undefined;
+    const moving = () => copy.value ?? findNode(config(), dragged.value!)!;
+    const fits = (parentId: string | undefined, index: number) => canPlace(config(), moving(), parentId, index);
     const target = ref<Target>({ parentId: undefined, index: 0 });
 
     const others = (parentId: string | undefined) =>
         childrenOf(config(), parentId).filter((node) => node.id !== dragged.value);
 
+    // Where the dragged node is. A copy starts behind its original.
     function origin(): Target {
-        const parentId = parentOf(config(), dragged.value!)?.id;
-        const index = childrenOf(config(), parentId).findIndex((node) => node.id === dragged.value);
-        return { parentId, index };
+        const id = from ?? dragged.value!;
+        const parentId = parentOf(config(), id)?.id;
+        const index = childrenOf(config(), parentId).findIndex((node) => node.id === id);
+        return { parentId, index: from ? index + 1 : index };
+    }
+
+    function place(node: ConfigNode, original: string) {
+        copy.value = node;
+        from = original;
+        dragged.value = node.id;
+        target.value = origin();
     }
 
     function start(event: DragEvent, id: string) {
@@ -36,13 +51,14 @@ export function useDrag(
         // Firefox starts a drag only with data. The own type keeps it out of text inputs.
         event.dataTransfer?.setData("text/x-node", id);
         event.dataTransfer?.setDragImage(element, element.offsetWidth, 0);
+        end();
         dragged.value = id;
         target.value = origin();
     }
 
     // Without preventDefault the browser allows no drop. A refused event goes on to the outer container.
     function accept(event: DragEvent, next: Target) {
-        if (canMove(config(), dragged.value!, next.parentId, next.index)) {
+        if (fits(next.parentId, next.index)) {
             event.preventDefault();
             event.stopPropagation();
             target.value = next;
@@ -90,7 +106,7 @@ export function useDrag(
         // The body of an open group is below its head. So its lower edge is the first place inside. A node that
         // the group cannot take goes to the outer list, which sorts by the whole group and does not jump.
         if (open) {
-            if (!canMove(config(), dragged.value, node.id, 0)) {
+            if (!fits(node.id, 0)) {
                 return;
             }
             if (ratio >= 0.75) {
@@ -100,8 +116,8 @@ export function useDrag(
         }
         const position = others(parentId).findIndex((other) => other.id === node.id);
         const end = "children" in node ? others(node.id).length : 0;
-        const beside = canMove(config(), dragged.value, parentId, position);
-        if (canMove(config(), dragged.value, node.id, end) && ((ratio > 0.25 && ratio < 0.75) || !beside)) {
+        const beside = fits(parentId, position);
+        if (fits(node.id, end) && ((ratio > 0.25 && ratio < 0.75) || !beside)) {
             accept(event, { parentId: node.id, index: end, on: node.id });
         } else {
             accept(event, { parentId, index: position + (ratio < 0.5 ? 0 : 1) });
@@ -118,15 +134,18 @@ export function useDrag(
 
     function end() {
         dragged.value = undefined;
+        copy.value = undefined;
+        from = undefined;
     }
 
     function drop() {
         if (dragged.value === undefined) {
             return;
         }
-        const from = origin();
         const { parentId, index } = target.value;
-        if (parentId !== from.parentId || index !== from.index) {
+        if (copy.value) {
+            insert(copy.value, parentId, index);
+        } else if (parentId !== origin().parentId || index !== origin().index) {
             relocate(dragged.value, parentId, index);
         }
         end();
@@ -140,14 +159,13 @@ export function useDrag(
         if (dragged.value === undefined || on !== undefined || landing !== parentId) {
             return entries;
         }
-        const from = entries.findIndex((entry) => entry.node.id === dragged.value);
-        const entry =
-            from >= 0 ? entries.splice(from, 1)[0]! : { node: findNode(config(), dragged.value)!, ghost: true };
+        const at = entries.findIndex((entry) => entry.node.id === dragged.value);
+        const entry = at >= 0 ? entries.splice(at, 1)[0]! : { node: moving(), ghost: true };
         entries.splice(index, 0, entry);
         return entries;
     }
 
     const isTarget = (id: string) => dragged.value !== undefined && target.value.on === id;
 
-    return { dragged, start, overList, overWindow, overItem, leave, end, drop, list, isTarget };
+    return { dragged, copy, place, start, overList, overWindow, overItem, leave, end, drop, list, isTarget };
 }

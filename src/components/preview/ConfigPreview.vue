@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from "vue";
+import { copyNode } from "../../model/duplicate";
 import { childrenOf, findNode, parentOf } from "../../model/edit";
 import { resolveText, usedCultures } from "../../model/localized";
-import type { Config, Group, Page } from "../../model/types";
+import type { Config, ConfigNode, Group, Page } from "../../model/types";
 import { validateConfig } from "../../validation/validateConfig";
 import IconButton from "../IconButton.vue";
 import { CULTURE, PREVIEW } from "./context";
@@ -10,6 +11,7 @@ import LanguageDialog from "./LanguageDialog.vue";
 import NodeList from "./NodeList.vue";
 import PageContent from "./PageContent.vue";
 import PageNav from "./PageNav.vue";
+import { useCopyPaste } from "./useCopyPaste";
 import { useDrag } from "./useDrag";
 
 // page: the chosen page. opened: which groups the user or a new group opened or closed.
@@ -19,6 +21,8 @@ const emit = defineEmits<{
     addPage: [parentId: string | undefined];
     edit: [id: string];
     remove: [id: string];
+    duplicate: [id: string];
+    insert: [node: ConfigNode, parentId: string | undefined, index: number];
     move: [id: string, offset: number];
     relocate: [id: string, parentId: string | undefined, index: number];
     "update:page": [id: string];
@@ -72,6 +76,20 @@ async function remove(id: string) {
     focus(next ? action(next.id, "edit") : `[data-add="${parentId ?? ""}"]`, within);
 }
 
+async function duplicate(id: string) {
+    const parentId = parentOf(props.config, id)?.id;
+    const within = side();
+    emit("duplicate", id);
+    await nextTick();
+    const siblings = childrenOf(props.config, parentId);
+    const copy = siblings[siblings.findIndex((node) => node.id === id) + 1]!;
+    if (copy.kind === "page") {
+        select(copy.id);
+        await nextTick();
+    }
+    focus(action(copy.id, "edit"), within);
+}
+
 // Which groups are open. The parent adds what a new or changed group, or a link to one, asks for.
 const opened = ref<Record<string, boolean>>({ ...props.opened });
 watch(
@@ -106,7 +124,15 @@ const problems = computed(() => {
 const drag = useDrag(
     () => props.config,
     (id, parentId, index) => emit("relocate", id, parentId, index),
+    (node, parentId, index) => {
+        emit("insert", node, parentId, index);
+        if (node.kind === "page") {
+            select(node.id);
+        }
+    },
 );
+
+useCopyPaste(root, drag, (id) => copyNode(props.config, id));
 
 provide(PREVIEW, {
     config: () => props.config,
@@ -115,6 +141,7 @@ provide(PREVIEW, {
     addPage: (parentId) => emit("addPage", parentId),
     edit: (id) => emit("edit", id),
     remove,
+    duplicate,
     shift,
     isOpen,
     toggle: (group) => (opened.value[group.id] = !isOpen(group)),

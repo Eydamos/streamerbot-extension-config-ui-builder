@@ -11,6 +11,7 @@ export interface PreviewContext {
     addPage: (parentId?: string) => void;
     edit: (id: string) => void;
     remove: (id: string) => void;
+    duplicate: (id: string) => void;
     shift: (id: string, offset: -1 | 1) => void;
     isOpen: (group: Group) => boolean;
     toggle: (group: Group) => void;

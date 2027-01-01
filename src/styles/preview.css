@@ -366,6 +366,15 @@
     transform: translateY(-50%);
 }
 
+/* The entry is narrow too. With a mouse the tools reach over the page, so that the name stays free to click. */
+@media (hover: hover) {
+    .nav-item > .field-actions {
+        z-index: 1;
+        right: auto;
+        left: calc(100% - 3.5rem);
+    }
+}
+
 .preview-language {
     display: flex;
     justify-content: flex-end;

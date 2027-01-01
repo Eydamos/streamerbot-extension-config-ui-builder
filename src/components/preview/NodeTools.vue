@@ -46,6 +46,7 @@ const name = computed(() => nodeName(props.node, text));
             @click="preview.shift(node.id, 1)"
         />
         <IconButton data-action="edit" icon="edit" :label="`Edit ${name}`" @click="preview.edit(node.id)" />
+        <IconButton icon="copy" :label="`Duplicate ${name}`" @click="preview.duplicate(node.id)" />
         <IconButton icon="delete" :label="`Delete ${name}`" @click="preview.remove(node.id)" />
     </div>
 </template>

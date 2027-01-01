@@ -26,6 +26,12 @@ To check that a download comes from this repository, use the [GitHub CLI](https:
 gh attestation verify <file>.7z --repo Eydamos/streamerbot-extension-config-ui-builder
 ```
 
+## Copy elements
+
+**Duplicate** on a field, a group or a page puts a copy with new keys behind it, for example `sound_2` with the label
+`Sound (2)`. With the mouse you can also point at an element, press `Ctrl+C` and then `Ctrl+V` (`Cmd` on a Mac). A gray
+copy follows the mouse. A click places it, `Esc` cancels.
+
 ## Save, export and import
 
 The browser keeps your config. **Export** saves a config without problems as a `.json` file. The file has the same

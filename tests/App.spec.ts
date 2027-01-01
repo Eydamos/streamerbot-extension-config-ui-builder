@@ -40,6 +40,16 @@ describe("App", () => {
         ]);
     });
 
+    it("lists the keyboard shortcuts below the page, in the order of use", () => {
+        const hints = mountApp().findAll(".shortcuts li");
+        expect(hints.map((hint) => hint.text())).toEqual([
+            "Ctrl+C copies the element under the mouse",
+            "Ctrl+V shows the copy, a click places it",
+            "Esc cancels",
+        ]);
+        expect(hints[0]!.findAll("kbd").map((key) => key.text())).toEqual(["Ctrl", "C"]);
+    });
+
     it("builds a config and shows its code", async () => {
         const app = await readyApp();
         await addText(app, "channel", "Channel");

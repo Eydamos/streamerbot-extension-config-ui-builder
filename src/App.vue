@@ -7,7 +7,18 @@ import PageDialog from "./components/editor/PageDialog.vue";
 import SettingsDialog from "./components/editor/SettingsDialog.vue";
 import ImportDialog from "./components/ImportDialog.vue";
 import ConfigPreview from "./components/preview/ConfigPreview.vue";
-import { allowedKinds, findNode, moveNode, newConfig, parentOf, removeNode, saveNode, shiftNode } from "./model/edit";
+import { duplicateNode } from "./model/duplicate";
+import {
+    allowedKinds,
+    findNode,
+    insertNode,
+    moveNode,
+    newConfig,
+    parentOf,
+    removeNode,
+    saveNode,
+    shiftNode,
+} from "./model/edit";
 import { LIBRARY_VERSION } from "./model/library";
 import { removeCulture } from "./model/localized";
 import type { Config, Field, Group, Page } from "./model/types";
@@ -222,12 +233,21 @@ onMounted(() => {
             @add-page="open = { name: 'page', parentId: $event }"
             @edit="edit"
             @remove="remove"
+            @duplicate="(id) => duplicateNode(config, id)"
+            @insert="(node, parentId, index) => insertNode(config, node, parentId, index)"
             @move="(id, offset) => shiftNode(config, id, offset)"
             @relocate="relocate"
             @add-language="addLanguage"
             @remove-language="removeLanguage"
         />
     </main>
+    <footer class="shortcuts">
+        <ul>
+            <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copies the element under the mouse</li>
+            <li><kbd>Ctrl</kbd>+<kbd>V</kbd> shows the copy, a click places it</li>
+            <li><kbd>Esc</kbd> cancels</li>
+        </ul>
+    </footer>
     <CodeDialog
         v-if="open?.name === 'code'"
         :config="config"

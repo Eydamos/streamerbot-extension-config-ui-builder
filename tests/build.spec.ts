@@ -70,6 +70,7 @@ describe("build for file://", () => {
             "edit",
             "delete",
             "more_vertical",
+            "copy",
             ...pageIcons,
         ];
         for (const name of names.map((icon) => `${icon}_20_regular`)) {
