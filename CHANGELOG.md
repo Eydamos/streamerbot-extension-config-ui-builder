@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.0](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/compare/v1.0.1...v1.1.0) (2027-01-02)
+
+
+### Features
+
+* duplicate, copy and paste elements ([#18](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/18)) ([e589fdd](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/e589fdd7134fca315e9c7ccfa2464b7b2a7fd989))
+* migrate a config into a page ([#19](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/19)) ([274c361](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/274c3618eba06373fc54e7d5f5aadeebaf3ba871))
+* paste a schema to import it ([#15](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/15)) ([428a2ca](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/428a2ca0555f4c9155256527512a1816d27f03af))
+* show the schema before the export ([#22](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/22)) ([e026c3f](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/e026c3ff0960d1dc3a07568377a071989ad85d8d))
+* undo and redo changes to the config ([#20](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/20)) ([0a3d056](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/0a3d05626a033c6ca87273d700ce2e5b4d3242e6))
+
+
+### Bug Fixes
+
+* support library 0.5.1 ([#17](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/issues/17)) ([c024ff6](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/commit/c024ff612a38c1f7471cb6106dc772a8b093221e))
+
 ## [1.0.1](https://github.com/Eydamos/streamerbot-extension-config-ui-builder/compare/v1.0.0...v1.0.1) (2027-01-01)
 
 
