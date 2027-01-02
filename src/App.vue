@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import CodeDialog from "./components/code/CodeDialog.vue";
+import ExportDialog from "./components/code/ExportDialog.vue";
 import FieldDialog from "./components/editor/FieldDialog.vue";
 import GroupDialog from "./components/editor/GroupDialog.vue";
 import PageDialog from "./components/editor/PageDialog.vue";
@@ -26,13 +27,12 @@ import { LIBRARY_VERSION } from "./model/library";
 import { removeCulture } from "./model/localized";
 import type { Config, Field, Group, Page } from "./model/types";
 import { loadConfig, storeConfig } from "./storage/browserStore";
-import { download } from "./storage/download";
 import { readSchema } from "./storage/readSchema";
-import { fileName, writeSchema } from "./storage/writeSchema";
 import { validateConfig } from "./validation/validateConfig";
 
 type OpenDialog =
     | { name: "code" }
+    | { name: "export" }
     | { name: "import"; firstRun?: boolean; error?: string }
     | { name: "settings"; firstRun?: boolean }
     | { name: "field"; field?: Field; parentId?: string }
@@ -203,11 +203,7 @@ function exportSchema() {
         return;
     }
     // The code dialog lists the problems.
-    if (validateConfig(config).length) {
-        open.value = { name: "code" };
-    } else {
-        download(fileName(config), writeSchema(config));
-    }
+    open.value = { name: validateConfig(config).length ? "code" : "export" };
 }
 
 function updateCan() {
@@ -319,6 +315,7 @@ onMounted(() => {
         @show="show"
         @close="open = undefined"
     />
+    <ExportDialog v-else-if="open?.name === 'export'" :config="config" @close="open = undefined" />
     <SettingsDialog
         v-else-if="open?.name === 'settings'"
         :config="config"

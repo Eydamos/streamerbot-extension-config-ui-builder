@@ -149,8 +149,18 @@ pre {
     background: var(--color-bg);
 }
 
+pre.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 [role="status"] {
     margin: 0.5rem 0 0;
+}
+
+dialog > footer {
+    justify-content: flex-end;
+    margin-top: 0.75rem;
 }
 
 /* The empty live region stays in the page for screen readers, but takes no space. */

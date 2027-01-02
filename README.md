@@ -50,9 +50,9 @@ your typing. The builder keeps 100 states until you reload the page.
 
 ## Save, export and import
 
-The browser keeps your config. **Export** saves a config without problems as a `.json` file. The file has the same
-content as the global variable `<name>_schema` that the library writes. **Import** takes such a file, or the pasted
-content of that variable.
+The browser keeps your config. **Export** shows the JSON of a config without problems. You can copy it, or save it as a
+`.json` file with **Export file**. The JSON is the same as the content of the global variable `<name>_schema` that the
+library writes. **Import** takes such a file, or the pasted content of that variable.
 
 ## Versioning and releases
 
