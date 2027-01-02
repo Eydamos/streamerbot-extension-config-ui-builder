@@ -8,7 +8,12 @@ A web page to build the config window of the
 [Streamer.bot Config UI](https://github.com/Eydamos/streamerbot-extension-config-ui) library by clicking. You add fields
 to a preview and copy the generated C# code into your Streamer.bot action.
 
+**[Open online](https://eydamos.github.io/streamerbot-extension-config-ui-builder/)** or [download](#download) the page.
+
 ![The page with a config in the preview](docs/screenshot.png)
+
+The online page has the state of the latest release. The online page and a downloaded page store your config separately.
+To move a config from one to the other, use **Export** and **Import**.
 
 ## Download
 
@@ -56,9 +61,9 @@ This project uses [Semantic Versioning](https://semver.org).
 Releases are automated with [release-please](https://github.com/googleapis/release-please). It derives the next version
 and `CHANGELOG.md` from the [Conventional Commits](CONTRIBUTING.md#commit-messages) on `master` and keeps a release pull
 request up to date. Merging that pull request creates the `vMAJOR.MINOR.PATCH` tag and a GitHub release. The release
-workflow then builds the page, attaches the `.7z` file with its checksum and publishes the release. The release pull
-request is created with the token of a GitHub App (secrets `APP_ID` and `APP_PRIVATE_KEY`), so that its checks run
-without a manual approval.
+workflow then builds the page, attaches the `.7z` file with its checksum, publishes the release and puts the page on
+GitHub Pages. The release pull request is created with the token of a GitHub App (secrets `APP_ID` and
+`APP_PRIVATE_KEY`), so that its checks run without a manual approval.
 
 The first release is `1.0.0`. From then on a `feat` raises the minor version, a `fix` or `perf` the patch version, and a
 breaking change the major version.

@@ -71,6 +71,14 @@ jobs:
               with:
                   subject-path: release/*.7z
 
+            # Before the release is published: if this step fails, the whole job can still run again. The page goes online
+            # in the pages job, which only runs after the release is published.
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: dist
+                  # A failed pages job can only run again while the artifact exists. The default is one day.
+                  retention-days: 30
+
             - name: Attach the page to the release and publish it
               shell: bash
               env:
@@ -80,3 +88,17 @@ jobs:
               run: |
                   gh release upload "$TAG_NAME" release/* --clobber
                   gh release edit "$TAG_NAME" --draft=false
+
+    # Its own job, so that "Re-run failed jobs" does not touch the published release.
+    pages:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - uses: actions/deploy-pages@v5
+              id: deployment
