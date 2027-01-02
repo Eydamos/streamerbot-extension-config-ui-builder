@@ -173,6 +173,9 @@ describe("storage of the app", () => {
             names.push(this.download);
         });
         await button(app, "Export").trigger("click");
+        expect(names).toEqual([]);
+        expect(app.get("pre").text()).toBe(writeSchema(config([bool("a")])));
+        await button(app, "Export file").trigger("click");
         expect(names).toEqual(["anna-example.json"]);
         expect(await blobs[0]!.text()).toBe(writeSchema(config([bool("a")])));
     });
